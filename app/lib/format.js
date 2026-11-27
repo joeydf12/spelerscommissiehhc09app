@@ -238,13 +238,19 @@ export function accentOn(hex, bg, toward, min = 5.2) {
   return c;
 }
 
+// Tweede clubkleur (grote actieknoppen): de kleur zelf plus leesbare tekst erop.
+export function ctaShades(hex) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return null;
+  return { cta: hex, ink: inkFor(hex) === '#ffffff' ? '#ffffff' : '#16181d' };
+}
+
 export function brandShades(hex) {
   if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return null;
   return {
     brand: hex,
     ink: inkFor(hex),
-    accentLight: accentOn(hex, '#f3f5f3', 'black'),
-    accentDark: accentOn(hex, '#172019', 'white'),
+    accentLight: accentOn(hex, '#ffffff', 'black'),
+    accentDark: accentOn(hex, '#141c30', 'white'),
     dark: mix(hex, 'black', 0.25),
     soft: mix(hex, 'white', 0.88),
   };

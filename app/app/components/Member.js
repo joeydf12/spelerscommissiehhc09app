@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, ActionCard, Attachments, ConfirmButton, Pill, Reactions } from './ui';
 import { uploadFile } from '@/lib/upload';
 import { useDialog } from '@/lib/a11y';
+import { Icon } from '@/lib/icons';
 import {
   fmtDate,
   fmtTime,
@@ -55,20 +56,30 @@ export function computeNew(data, me, since) {
 }
 
 export function NewSince({ items, onGo, onRead }) {
+  const [open, setOpen] = useState(false);
   if (items.length === 0) return null;
   return (
-    <div className="section" style={{ paddingTop: 4 }}>
-      <div className="card soft">
-        <b>Nieuw sinds je laatste bezoek</b>
-        <ul style={{ margin: '6px 0 8px 18px', padding: 0 }}>
+    <div className="card listcard">
+      <button className="lrow" style={{ borderTop: 0, minHeight: 64 }} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="star" className="orange" />
+        <span className="grow" style={{ fontWeight: 700, fontSize: 17 }}>Nieuw sinds je laatste bezoek</span>
+        <span className="badge">{items.length}</span>
+        <Icon name="chevron" className="chev" />
+      </button>
+      {open && (
+        <>
           {items.map((i) => (
-            <li key={i.key}>
-              <button className="linkbtn" onClick={() => onGo(i.tab)}>{i.text}</button>
-            </li>
+            <button key={i.key} className="lrow" onClick={() => onGo(i.tab)}>
+              <Icon name="dot" className="bullet" />
+              <span className="grow">{i.text}</span>
+              <Icon name="chevron" className="chev" />
+            </button>
           ))}
-        </ul>
-        <button className="btn ghost small" onClick={onRead}>Alles gelezen</button>
-      </div>
+          <div style={{ padding: '8px 18px 12px' }}>
+            <button className="btn ghost small" onClick={onRead}>Alles gelezen</button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -98,17 +109,18 @@ export function InstallHint() {
     try { localStorage.setItem('sr_install_dismissed', '1'); } catch {}
   }
   return (
-    <div className="section" style={{ paddingTop: 14 }}>
-      <div className="card">
-        <b>Zet de app op je beginscherm</b>
+    <div className="card tipcard">
+      <Icon name="bulb" />
+      <div className="grow">
+        <div><b>Tip:</b> zet de app op je beginscherm voor snelle toegang!</div>
         <div className="small muted" style={{ margin: '4px 0 8px' }}>
           {ios
-            ? 'Tik onderin op het deelicoon en kies “Zet op beginscherm”. Dan heb je een eigen icoon, net als een app.'
+            ? 'Tik onderin op het deelicoon en kies “Zet op beginscherm”.'
             : evt
-            ? 'Dan heb je een eigen icoon en opent hij schermvullend, net als een app.'
-            : 'Open het browsermenu en kies “Toevoegen aan startscherm” of “App installeren”.'}
+            ? 'Dan heb je een eigen icoon en opent hij schermvullend.'
+            : 'Open het browsermenu en kies “Toevoegen aan startscherm”.'}
         </div>
-        <div className="formrow" style={{ marginTop: 0 }}>
+        <div className="row wrap" style={{ gap: 8 }}>
           {evt && (
             <button
               className="btn small"
@@ -152,25 +164,31 @@ export function PhotoModal({ member, me, act, onClose }) {
   }
 
   return (
-    <div className="overlay" onClick={onClose}>
+    <div className="overlay sheet" onClick={onClose}>
       <div className="modal" ref={dlg} role="dialog" aria-modal="true" aria-labelledby="t_foto" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'center' }}>
+        <div className="photobig">
+          <Avatar m={member} size={150} />
+          <span className="cambadge" aria-hidden="true"><Icon name="camera" /></span>
+        </div>
         <h3 id="t_foto">Jouw foto</h3>
-        <div style={{ margin: '12px 0' }}><Avatar m={member} size={96} /></div>
-        <div className="small muted" style={{ marginBottom: 10 }}>Je foto wordt automatisch verkleind. Een vierkante foto werkt het best.</div>
-        <label className={`btn ${busy ? 'disabled' : ''}`} style={{ display: 'inline-block' }}>
-          {busy ? 'Bezig…' : 'Foto kiezen of maken'}
-          <input type="file" accept="image/*" onChange={pick} hidden disabled={busy} />
-        </label>
-        {member.photo_url && (
-          <div>
-            <button className="linkbtn" onClick={async () => { if (await act('member_photo_set', { actorId: me, url: '' })) onClose(); }}>
-              Foto verwijderen
-            </button>
-          </div>
-        )}
-        {err && <div className="err">{err}</div>}
-        <div className="formrow" style={{ marginTop: 14 }}>
-          <button className="btn ghost grow" onClick={onClose}>Sluiten</button>
+        <div className="small muted" style={{ marginBottom: 14 }}>Je foto wordt automatisch verkleind. Een vierkante foto werkt het best.</div>
+        <div className="stack">
+          <label className={`btn ${busy ? 'disabled' : ''}`}>
+            <Icon name="camera" />
+            {busy ? 'Bezig…' : 'Foto kiezen of maken'}
+            <input type="file" accept="image/*" onChange={pick} hidden disabled={busy} />
+          </label>
+          {member.photo_url && (
+            <ConfirmButton
+              className="btn danger"
+              confirmLabel="Zeker verwijderen?"
+              onConfirm={async () => { if (await act('member_photo_set', { actorId: me, url: '' })) onClose(); }}
+            >
+              <Icon name="trash" />Foto verwijderen
+            </ConfirmButton>
+          )}
+          {err && <div className="err">{err}</div>}
+          <button className="btn ghost" onClick={onClose}>Sluiten</button>
         </div>
       </div>
     </div>
@@ -216,9 +234,20 @@ export function AddAgenda({ me, act, presetKind = 'bespreken', label = '+ Punt a
 
 /* ---------- Actiepunten ---------- */
 
-export function ActionsTab({ data, me, act }) {
+export function ActionsTab({ data, me, act, focusId = null, showDoneInit = false, onFocused }) {
   const [scope, setScope] = useState('mine'); // mine | all
-  const [showDone, setShowDone] = useState(false);
+  const [showDone, setShowDone] = useState(showDoneInit);
+  // Vanaf Home geopend punt: in beeld scrollen en kort laten oplichten.
+  useEffect(() => {
+    if (!focusId) return undefined;
+    const el = document.getElementById(`act-${focusId}`);
+    if (!el) return undefined;
+    el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.add('flash');
+    const t = setTimeout(() => { el.classList.remove('flash'); onFocused?.(); }, 2200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusId]);
   const list = sortActions(
     data.actions
       .filter((a) => (scope === 'mine' ? isMineAction(data, a, me) : true))
@@ -370,17 +399,15 @@ export function ProfileMenu({ member, onPhoto, onHelp, onSwitch, onClose }) {
   return (
     <div className="overlay sheet" onClick={onClose}>
       <div className="modal" ref={dlg} role="dialog" aria-modal="true" aria-labelledby="t_prof" onClick={(e) => e.stopPropagation()}>
-        <div className="row" style={{ marginBottom: 10 }}>
-          <Avatar m={member} size={48} />
-          <h3 id="t_prof" className="grow" style={{ margin: 0 }}>{member.name}</h3>
+        <div className="profilehead">
+          <Avatar m={member} size={80} />
+          <h3 id="t_prof">{member.name}</h3>
         </div>
         <div className="menu">
-          <button onClick={onPhoto}>Foto aanpassen</button>
-          <button onClick={onHelp}>Uitleg bekijken</button>
-          <button onClick={onSwitch}>Ik ben iemand anders</button>
-        </div>
-        <div className="formrow" style={{ marginTop: 12 }}>
-          <button className="btn ghost grow" onClick={onClose}>Sluiten</button>
+          <button onClick={onPhoto}><Icon name="camera" />Foto aanpassen</button>
+          <button onClick={onHelp}><Icon name="help" />Uitleg bekijken</button>
+          <button onClick={onSwitch}><Icon name="swap" />Ik ben iemand anders</button>
+          <button onClick={onClose}><Icon name="power" />Sluiten</button>
         </div>
       </div>
     </div>

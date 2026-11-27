@@ -1269,10 +1269,30 @@ function MemberRow({ m, act }) {
 
 /* ---------------- Instellingen ---------------- */
 
+const DEFAULT_BRAND = '#1e3a8a';
+const DEFAULT_CTA = '#f7931e';
+
+// Eén clubkleur kiezen, met voorbeeldje en "Terug naar standaard".
+function ColorSetting({ label, settingKey, current, fallback, act }) {
+  const [color, setColor] = useState(current || fallback);
+  return (
+    <div style={{ marginTop: 12 }}>
+      <label className="f" htmlFor={`c_${settingKey}`}>{label}</label>
+      <div className="row wrap">
+        <input id={`c_${settingKey}`} type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ width: 64, height: 44 }} />
+        <span className="small muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{color}</span>
+        <button className="btn small" disabled={color === (current || fallback)} onClick={() => act('setting_set', { key: settingKey, value: color })}>Opslaan</button>
+        {current && (
+          <button className="linkbtn" onClick={() => { setColor(fallback); act('setting_set', { key: settingKey, value: '' }); }}>Terug naar standaard</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function SettingsAdmin({ data, act }) {
   const s = data.settings || {};
   const [name, setName] = useState(s.club_name || '');
-  const [color, setColor] = useState(s.brand_color || '#166534');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -1319,16 +1339,10 @@ function SettingsAdmin({ data, act }) {
         </div>
 
         <div className="card">
-          <h3>Clubkleur</h3>
-          <div className="muted small">Bepaalt de kleur van de kop, knoppen en accenten voor iedereen.</div>
-          <div className="row wrap" style={{ marginTop: 10 }}>
-            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ width: 64, height: 44, border: 0, background: 'none' }} aria-label="Clubkleur" />
-            <span className="small muted">{color}</span>
-            <button className="btn small" disabled={color === (s.brand_color || '#166534')} onClick={() => act('setting_set', { key: 'brand_color', value: color })}>Opslaan</button>
-            {s.brand_color && (
-              <button className="linkbtn" onClick={() => { setColor('#166534'); act('setting_set', { key: 'brand_color', value: '' }); }}>Terug naar standaard</button>
-            )}
-          </div>
+          <h3>Clubkleuren</h3>
+          <div className="muted small">De hoofdkleur gebruik je voor knoppen, keuzes en de actieve tab. De tweede kleur is voor de grote actieknoppen en tellers. De tekstkleur erop kiest de app zelf, zodat alles leesbaar blijft.</div>
+          <ColorSetting label="Hoofdkleur" settingKey="brand_color" current={s.brand_color} fallback={DEFAULT_BRAND} act={act} />
+          <ColorSetting label="Tweede kleur" settingKey="accent_color" current={s.accent_color} fallback={DEFAULT_CTA} act={act} />
         </div>
       </div>
 

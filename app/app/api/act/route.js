@@ -20,7 +20,7 @@ const PRIORITIES = ['hoog', 'normaal', 'laag'];
 const RECURRENCES = ['geen', 'wekelijks', 'maandelijks'];
 const EMOJIS = ['👍', '❤️', '😂', '👏', '🔥'];
 const ATTEND = ['komt', 'misschien', 'komt_niet'];
-const SETTING_KEYS = ['club_name', 'brand_color', 'logo_url'];
+const SETTING_KEYS = ['club_name', 'brand_color', 'accent_color', 'logo_url'];
 const COLORS = ['#166534', '#1d4ed8', '#b45309', '#7e22ce', '#be123c', '#0f766e', '#c2410c', '#475569'];
 const REACTION_TABLES = {
   comment: 'sr_comments',
@@ -873,7 +873,7 @@ async function handle(body) {
       if (!SETTING_KEYS.includes(body.key)) throw bad('Onbekende instelling.');
       let value = s(body.value, 600);
       if (body.key === 'club_name') value = s(body.value, 60);
-      if (body.key === 'brand_color' && value && !/^#[0-9a-fA-F]{6}$/.test(value)) throw bad('Ongeldige kleur.');
+      if ((body.key === 'brand_color' || body.key === 'accent_color') && value && !/^#[0-9a-fA-F]{6}$/.test(value)) throw bad('Ongeldige kleur.');
       if (body.key === 'logo_url' && value && !ownedUrl(value)) throw bad('Ongeldig logo.');
       must(await sb.from('sr_settings').upsert({ key: body.key, value }, { onConflict: 'key' }));
       await log(A, 'Instelling gewijzigd', `${body.key}: ${body.key === 'logo_url' ? (value ? 'nieuw logo' : 'logo verwijderd') : value}`);

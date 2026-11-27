@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useDialog } from '@/lib/a11y';
+import { Icon, WelcomeArt } from '@/lib/icons';
 import { uploadFile } from '@/lib/upload';
 import {
   fmtDate,
@@ -304,7 +305,7 @@ export function ActionCard({ a, data, me, act, showAssignee = true }) {
 
   const soon = a.status !== 'klaar' && isSoon(a.deadline);
   return (
-    <div className={`card ${late ? 'mark-late' : soon ? 'mark-soon' : ''}`}>
+    <div id={`act-${a.id}`} className={`card ${late ? 'mark-late' : soon ? 'mark-soon' : ''}`}>
       <div className="row" style={{ alignItems: 'flex-start' }}>
         {showAssignee && <Avatar m={owner} size={36} />}
         <div className="grow">
@@ -420,29 +421,40 @@ export function CalendarButton({ meeting, clubName }) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <button className="btn onbrand small" onClick={download}>Zet in je agenda</button>;
+  return <button className="btn cta block" onClick={download}><Icon name="calendarPlus" />Zet in je agenda</button>;
 }
 
 export function MeetingCard({ meeting, agenda, clubName }) {
   if (!meeting) {
     return (
       <div className="card meetingcard">
-        <div className="small">Volgende vergadering</div>
-        <div className="big" style={{ textTransform: 'none' }}>Nog niet gepland</div>
-        <div className="small">De voorzitter plant de datum zodra die bekend is.</div>
+        <div className="mhead">
+          <span className="mtile"><Icon name="calendarPlus" /></span>
+          <div className="grow">
+            <div className="mlabel">Volgende vergadering</div>
+            <div className="big">Nog niet gepland</div>
+            <div className="small">De voorzitter plant de datum zodra die bekend is.</div>
+          </div>
+        </div>
       </div>
     );
   }
   const total = (agenda || []).reduce((n, a) => n + (a.duration_min || 0), 0);
   return (
     <div className="card meetingcard">
-      <div className="small">Volgende vergadering</div>
-      <div className="big">{fmtDate(meeting.meeting_date)}</div>
-      <div className="small">
-        {countdownLabel(meeting.meeting_date)} · {meeting.title}
-        {total > 0 && ` · agenda ca. ${total} min`}
+      <div className="mhead">
+        <span className="mtile"><Icon name="calendarPlus" /></span>
+        <div className="grow">
+          <div className="mlabel">Volgende vergadering</div>
+          <div className="big">{fmtDate(meeting.meeting_date)}</div>
+          <div className="mtitle">{meeting.title}</div>
+          <div className="small">
+            {countdownLabel(meeting.meeting_date)}
+            {total > 0 && ` · agenda ca. ${total} min`}
+          </div>
+        </div>
       </div>
-      {clubName && <div style={{ marginTop: 10 }}><CalendarButton meeting={meeting} clubName={clubName} /></div>}
+      {clubName && <CalendarButton meeting={meeting} clubName={clubName} />}
     </div>
   );
 }
@@ -457,11 +469,12 @@ export function AttendanceBar({ meeting, data, me, act }) {
   const coming = who('komt');
   const open = active.length - rows.filter((r) => active.some((m) => m.id === r.member_id)).length;
   return (
-    <div className="card">
-      <b>Kom je?</b>
+    <div className="card attend">
+      <span className="attend-q" role="heading" aria-level="2">Kom je?</span>
       <div className="statusbtns">
         {Object.entries(ATTEND_BUTTON).map(([k, l]) => (
           <button key={k} className={mine === k ? 'on' : ''} aria-pressed={mine === k} onClick={() => act('attendance_set', { actorId: me, meetingId: meeting.id, status: k })}>
+            {mine === k && <Icon name="check" />}
             {l}
           </button>
         ))}
@@ -632,6 +645,9 @@ export function PinModal({ onClose, onSuccess }) {
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  // Op een aanraakscherm geen systeemtoetsenbord, dan gebruik je de eigen cijfertoetsen.
+  const [touch, setTouch] = useState(false);
+  useEffect(() => { setTouch(window.matchMedia?.('(pointer: coarse)').matches || false); }, []);
 
   async function submit(e) {
     e.preventDefault();
@@ -655,23 +671,34 @@ export function PinModal({ onClose, onSuccess }) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <form className="modal" ref={dlg} role="dialog" aria-modal="true" aria-labelledby="t_pin" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h3 id="t_pin">Beheerder</h3>
-        <div className="muted small">Voer de pincode van de beheerder in.</div>
-        <label className="f" htmlFor="pin_in">Pincode</label>
+      <form className="modal" ref={dlg} role="dialog" aria-modal="true" aria-labelledby="t_pin" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ textAlign: 'center' }}>
+        <div className="pinhead"><Icon name="lock" /><h3 id="t_pin">Beheerder</h3></div>
+        <div className="muted" style={{ marginTop: 6 }}>Voer de pincode in om beheer te openen.</div>
+        <label className="sr-only" htmlFor="pin_in">Pincode</label>
+        {/* Het veld toont de cijfers als stippen. Op de telefoon tik je op de toetsen hieronder, met een toetsenbord kun je ook typen. */}
         <input
           id="pin_in"
+          className="pinfield"
           type="password"
-          inputMode="numeric"
+          inputMode={touch ? 'none' : 'numeric'}
           autoComplete="off"
-          autoFocus
+          autoFocus={!touch}
+          maxLength={12}
           value={pin}
-          onChange={(e) => setPin(e.target.value)}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
         />
         {err && <div className="err">{err}</div>}
         <div className="formrow" style={{ marginTop: 14 }}>
-          <button type="button" className="btn ghost" onClick={onClose}>Annuleren</button>
-          <button className="btn grow" disabled={busy || !pin}>Inloggen</button>
+          <button type="button" className="btn ghost grow" onClick={onClose}>Annuleren</button>
+          <button className="btn grow" disabled={busy || !pin}>{busy ? 'Bezig…' : 'Inloggen'}</button>
+        </div>
+        <div className="keypad">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+            <button type="button" key={d} onClick={() => setPin((p) => (p + d).slice(0, 12))}>{d}</button>
+          ))}
+          <span aria-hidden="true" />
+          <button type="button" onClick={() => setPin((p) => (p + '0').slice(0, 12))}>0</button>
+          <button type="button" aria-label="Laatste cijfer wissen" onClick={() => setPin((p) => p.slice(0, -1))}><Icon name="backspace" /></button>
         </div>
       </form>
     </div>
@@ -693,18 +720,20 @@ export function WelcomeModal({ name, clubName, onClose }) {
   ];
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="modal" ref={dlg} role="dialog" aria-modal="true" aria-labelledby="t_wel" style={{ maxWidth: 420, maxHeight: '88vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
-        <h3 id="t_wel">Welkom {name}!</h3>
-        <p style={{ margin: '6px 0 10px' }}>
-          Hier vind je alles van {/spelersraad/i.test(clubName) ? clubName : `de spelersraad van ${clubName}`} op één plek, in plaats van in de groepsapp.
+      <div className="modal welcome" ref={dlg} role="dialog" aria-modal="true" aria-labelledby="t_wel" style={{ maxWidth: 400, maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+        <button className="xbtn" onClick={onClose} aria-label="Sluiten"><Icon name="close" /></button>
+        <WelcomeArt />
+        <h3 id="t_wel">Welkom bij de Spelersraad!</h3>
+        <p className="lead">
+          Fijn dat je er bent, {name}. Alles van {/spelersraad/i.test(clubName) ? clubName : `de spelersraad van ${clubName}`} staat hier op één plek.
         </p>
-        <ul className="welcome-list">
-          <li><b>Home</b> laat zien wat er voor jou openstaat.</li>
-          <li>Geef met één tik door of je naar de vergadering komt.</li>
-          <li>Klaar met een punt? Tik op <b>Klaar</b>.</li>
+        <ul className="checklist">
+          <li><Icon name="checkCircle" />Zie direct wat er voor jou openstaat</li>
+          <li><Icon name="checkCircle" />Geef met één tik door of je komt</li>
+          <li><Icon name="checkCircle" />Draag zelf punten aan voor de agenda</li>
         </ul>
         <details className="more">
-          <summary>Meer uitleg</summary>
+          <summary>Meer uitleg <Icon name="arrow" size={18} /></summary>
           {steps.map(([icon, title, text]) => (
             <div key={title} className="row" style={{ alignItems: 'flex-start', padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
               <span aria-hidden="true" style={{ fontSize: 22, width: 30 }}>{icon}</span>
@@ -719,7 +748,7 @@ export function WelcomeModal({ name, clubName, onClose }) {
           </div>
         </details>
         <div className="formrow" style={{ marginTop: 14 }}>
-          <button className="btn grow" onClick={onClose}>Aan de slag</button>
+          <button className="btn cta grow" onClick={onClose}>Aan de slag</button>
         </div>
       </div>
     </div>

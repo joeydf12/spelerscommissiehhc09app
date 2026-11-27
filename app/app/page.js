@@ -25,8 +25,10 @@ import {
 } from './components/Member';
 import Admin from './components/Admin';
 import { useAutoLabel } from '@/lib/a11y';
+import { Icon } from '@/lib/icons';
 import {
   brandShades,
+  ctaShades,
   countdownLabel,
   daysUntil,
   deadlineLabel,
@@ -69,19 +71,6 @@ function Logo({ src }) {
   return <img className="logo" src={src} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />;
 }
 
-const ICONS = {
-  home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v10h14V10" /></>,
-  acties: <><path d="m4 7 2 2 3-3" /><path d="M12 8h8" /><path d="m4 16 2 2 3-3" /><path d="M12 17h8" /></>,
-  activiteiten: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
-  agenda: <><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></>,
-  wist: <path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.2-4.4A8 8 0 1 1 21 12z" />,
-  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
-  gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
-};
-function Icon({ name }) {
-  return <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>;
-}
-
 // Een melding alleen als er iets dringends is: te laat, binnen twee dagen, of nog niet doorgegeven of je komt.
 // slim: compacte regel op andere tabbladen; op Home de volledige melding met één knop.
 function Banner({ me, data, onGo, slim }) {
@@ -102,26 +91,46 @@ function Banner({ me, data, onGo, slim }) {
     msg = <><b>{soon}</b> {soon === 1 ? 'punt moet' : 'punten moeten'} binnen twee dagen af.</>;
   } else if (askAttend && !slim) {
     // Op Home staat de vraag "Kom je?" er direct onder, dus geen knop nodig.
-    return <div className="banner warn" role="status"><span>De vergadering is {countdownLabel(nm.meeting_date)}. Laat even weten of je komt.</span></div>;
+    return (
+      <div className="banner warn" role="status">
+        <Icon name="megaphone" />
+        <span className="grow">
+          <b>Volgende vergadering {countdownLabel(nm.meeting_date)}</b>
+          <br />
+          <span className="cap">{fmtDate(nm.meeting_date)}</span>. Laat even weten of je komt.
+        </span>
+      </div>
+    );
   }
   if (!msg) return null;
   const kind = late > 0 ? 'late' : 'warn';
   if (slim) {
     return (
       <button className={`banner ${kind}`} onClick={() => onGo(go)}>
-        <span>{msg}</span>
-        <span aria-hidden="true">→</span>
+        <Icon name="megaphone" />
+        <span className="grow">{msg}</span>
+        <Icon name="chevron" />
       </button>
     );
   }
   return (
     <div className={`banner ${kind}`} role="status">
-      <span>{msg}</span>
+      <Icon name="megaphone" />
+      <span className="grow">{msg}</span>
       <div className="cta">
         <button className="btn small" onClick={() => onGo(go)}>{cta}</button>
       </div>
     </div>
   );
+}
+
+// Deadline als kort label rechts in een lijstregel: rood als te laat of vandaag, blauw binnen een week.
+function DueLabel({ d, late }) {
+  if (!d) return null;
+  const n = daysUntil(d);
+  const text = deadlineLabel(d);
+  const cls = late || n === 0 ? 'late' : n <= 7 ? 'soon' : '';
+  return <span className={`due ${cls}`}>{text.charAt(0).toUpperCase() + text.slice(1)}</span>;
 }
 
 // Plaatshouder tijdens het laden: de vorm van het scherm, zonder tekst die verspringt.
@@ -151,6 +160,8 @@ export default function Page() {
   const [welcome, setWelcome] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [focusId, setFocusId] = useState(null);
+  const [showDoneInit, setShowDoneInit] = useState(false);
   const [toast, setToast] = useState('');
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(null);
@@ -199,8 +210,20 @@ export default function Page() {
       ['--brand', '--brand-ink', '--accent-l', '--accent-d'].forEach((k) => root.removeProperty(k));
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', shades?.brand || '#166534');
+    if (meta) meta.setAttribute('content', shades?.brand || '#1e3a8a');
   }, [settings?.brand_color]);
+
+  // Tweede clubkleur (oranje actieknoppen en tellers).
+  useEffect(() => {
+    const c = ctaShades(settings?.accent_color);
+    const root = document.documentElement.style;
+    if (c) {
+      root.setProperty('--cta', c.cta);
+      root.setProperty('--cta-ink', c.ink);
+    } else {
+      ['--cta', '--cta-ink'].forEach((k) => root.removeProperty(k));
+    }
+  }, [settings?.accent_color]);
 
   const clubName = settings?.club_name || DEFAULT_NAME;
   useEffect(() => {
@@ -343,9 +366,12 @@ export default function Page() {
     try { localStorage.setItem(`sr_seen_${me}`, now); } catch {}
     setSeen(now);
   }
-  function go(t) {
+  // focus: id van een actiepunt dat op de tab Acties moet oplichten; done: ook afgeronde tonen.
+  function go(t, focus = null, done = false) {
     if (t === 'archief') { setTab('agenda'); setAgendaSub('archief'); }
     else { setTab(t); if (t === 'agenda') setAgendaSub('volgende'); }
+    setFocusId(focus);
+    setShowDoneInit(done);
     window.scrollTo?.(0, 0);
   }
 
@@ -416,22 +442,33 @@ export default function Page() {
       <div className="shell">
         <main className="login">
           <Logo src={logoSrc} />
-          <h1>{clubName}</h1>
+          {/* "Spelersraad HHC'09" wordt "HHC'09" groot met "Spelersraad" eronder, zoals in het ontwerp. */}
+          {(() => {
+            const m = /^spelersraad\s+(.+)$/i.exec(clubName);
+            return m ? (
+              <>
+                <h1>{m[1]}</h1>
+                <p className="clubsub">Spelersraad</p>
+              </>
+            ) : (
+              <h1>{clubName}</h1>
+            );
+          })()}
           <p className="intro">
-            Hier zie je jouw actiepunten, de volgende vergadering en wat er speelt.
+            Tik op jouw gezicht om je omgeving te openen.
             <br />
-            <b>Tik op je eigen gezicht.</b> Een wachtwoord is niet nodig.
+            <span className="muted small">Een wachtwoord is niet nodig.</span>
           </p>
           <div className="faces">
             {members.map((m) => (
               <button key={m.id} className={`face ${m.id === last ? 'last' : ''}`} onClick={() => pick(m.id)}>
-                <Avatar m={m} size={72} />
+                <Avatar m={m} size={64} />
                 {m.name}
                 {m.id === last && <span className="lastnote">Vorige keer</span>}
               </button>
             ))}
           </div>
-          <button className="adminlink" onClick={gear}>Beheer</button>
+          <button className="adminbtn" onClick={gear}><Icon name="gear" /> Beheer</button>
         </main>
         {modal}
         {toastEl}
@@ -452,7 +489,7 @@ export default function Page() {
   const navTab = tab === 'zoeken' ? '' : tab;
 
   return (
-    <div className="shell">
+    <div className={`shell ${tab === 'home' ? 'wide-home' : ''}`}>
       <a className="skip" href="#main">Naar de inhoud</a>
       <header className="topbar">
         <button className="avatarbtn" onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-label={`Menu van ${meMember.name}: foto, uitleg, ander gezicht kiezen`}>
@@ -467,98 +504,102 @@ export default function Page() {
       </header>
 
       <main id="main">
-      {tab === 'home' && <Banner me={me} data={data} onGo={go} />}
       {tab !== 'home' && tab !== 'acties' && (
         <div className="section" style={{ paddingTop: 12 }}><Banner me={me} data={data} onGo={go} slim /></div>
       )}
 
       {tab === 'home' && (
-        <>
-          <div className="section">
-            <MeetingCard meeting={nm} agenda={agendaNext} clubName={clubName} />
-            <AttendanceBar meeting={nm} data={data} me={me} act={act} />
-          </div>
-
-          <div className="section">
-            <h2>Mijn open punten {myOpen.length + myTasks.length > 0 && <span className="count">{myOpen.length + myTasks.length}</span>}</h2>
-            {myOpen.length === 0 && myTasks.length === 0 && (
-              <div className="card empty">
-                Je hebt niets openstaan.
-                <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
-                  <button className="btn ghost small" onClick={() => go('agenda')}>Draag een agendapunt aan</button>
-                </div>
-              </div>
-            )}
-            {myOpen.map((a) => (
-              <ActionCard key={a.id} a={a} data={data} me={me} act={act} showAssignee={false} />
-            ))}
-          </div>
-
-          {myTasks.length > 0 && (
+        <div className="homegrid">
+          {/* Links: melding, vergadering en "Kom je?" */}
+          <div>
+            <Banner me={me} data={data} onGo={go} />
             <div className="section">
-              <h2>Mijn taken bij activiteiten</h2>
-              {myTasks.map((t) => {
-                const a = data.activities.find((x) => x.id === t.activity_id);
-                return (
-                  <div className={`card ${isTaskLate(t) ? 'mark-late' : isSoon(t.deadline) ? 'mark-soon' : ''}`} key={t.id}>
-                    <div className="check">
-                      <input
-                        type="checkbox"
-                        checked={t.done}
-                        onChange={(e) => act('activity_item_toggle', { actorId: me, id: t.id, done: e.target.checked })}
-                        aria-label={`Taak ${t.title} afvinken`}
-                      />
-                      <div className="grow">
-                        <div>{t.title}</div>
-                        <div className="small muted">
-                          {a?.title}
-                          {t.deadline && !isTaskLate(t) && ` · deadline ${deadlineLabel(t.deadline)}`}
-                          {isTaskLate(t) && <b style={{ color: 'var(--red)' }}> · {deadlineLabel(t.deadline)}</b>}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-              <button className="linkbtn" onClick={() => go('activiteiten')}>Naar alle activiteiten</button>
+              <MeetingCard meeting={nm} agenda={agendaNext} clubName={clubName} />
+              <AttendanceBar meeting={nm} data={data} me={me} act={act} />
             </div>
-          )}
-
-          {doneMonth > 0 && (
-            <div className="section" style={{ paddingTop: 4 }}>
-              <div className="small muted">
-                Je hebt deze maand {doneMonth} {doneMonth === 1 ? 'punt' : 'punten'} afgerond.
-              </div>
-            </div>
-          )}
-
-          <NewSince items={newItems} onGo={go} onRead={markRead} />
-
-          {lm && (
-          <div className="section">
-            <h2>Vorige vergadering · {fmtDate(lm.meeting_date, { day: 'numeric', month: 'long' })}</h2>
-            {(
-              <div className="card">
-                {lmDecisions.length > 0 && (
-                  <>
-                    <b>Besluiten</b>
-                    <ul style={{ margin: '4px 0 10px 18px', padding: 0 }}>
-                      {lmDecisions.map((d) => <li key={d.id}>{d.text}</li>)}
-                    </ul>
-                  </>
-                )}
-                {lm.notes ? <div className="notes">{lm.notes}</div> : <div className="muted small">Geen notulen ingevuld.</div>}
-                <button className="linkbtn" onClick={() => go('archief')}>Alle vergaderingen bekijken</button>
-              </div>
-            )}
           </div>
-          )}
 
-          <InstallHint />
-        </>
+          {/* Rechts (of eronder op de telefoon): compacte lijsten */}
+          <div className="section">
+            <section className="card listcard" aria-labelledby="h_mine">
+              <div className="lhead">
+                <h2 id="h_mine">Mijn open actiepunten</h2>
+                {myOpen.length > 0 && <span className="badge" aria-label={`${myOpen.length} open`}>{myOpen.length}</span>}
+              </div>
+              {myOpen.length === 0 && (
+                <div style={{ padding: '4px 18px 14px' }}>
+                  <div className="muted">Je hebt geen actiepunten openstaan.</div>
+                  <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => go('agenda')}>Draag een agendapunt aan</button>
+                </div>
+              )}
+              {myOpen.map((a) => (
+                <button key={a.id} className="lrow" onClick={() => go('acties', a.id)}>
+                  <Icon name="dot" className="bullet" />
+                  <span className="grow">{a.title}</span>
+                  <DueLabel d={a.deadline} late={isLate(a)} />
+                  <Icon name="chevron" className="chev" />
+                </button>
+              ))}
+            </section>
+
+            {myTasks.length > 0 && (
+              <section className="card listcard" aria-labelledby="h_tasks">
+                <div className="lhead">
+                  <h2 id="h_tasks">Mijn taken bij activiteiten</h2>
+                  <span className="badge" aria-label={`${myTasks.length} open`}>{myTasks.length}</span>
+                </div>
+                {myTasks.map((t) => {
+                  const a = data.activities.find((x) => x.id === t.activity_id);
+                  return (
+                    <button key={t.id} className="lrow" onClick={() => go('activiteiten')}>
+                      <span className="grow">
+                        {t.title}
+                        <span className="lsub">
+                          {a?.title}
+                          {a?.activity_date && <> · <span className="cap">{fmtDate(a.activity_date)}</span></>}
+                        </span>
+                      </span>
+                      <DueLabel d={t.deadline} late={isTaskLate(t)} />
+                      <Icon name="chevron" className="chev" />
+                    </button>
+                  );
+                })}
+              </section>
+            )}
+
+            {doneMonth > 0 && (
+              <button className="card linkcard" onClick={() => go('acties', null, true)}>
+                <Icon name="checkCircle" className="lead green" />
+                <span className="grow">
+                  <span className="ltitle">Deze maand afgerond</span>
+                  <span className="lsub">{doneMonth} van {doneMonth + myOpen.length + myTasks.length}</span>
+                </span>
+                <Icon name="chevron" className="chev" />
+              </button>
+            )}
+
+            <NewSince items={newItems} onGo={go} onRead={markRead} />
+
+            {lm && (
+              <button className="card linkcard" onClick={() => go('archief')}>
+                <Icon name="agenda" className="lead blue" />
+                <span className="grow">
+                  <span className="ltitle">Vorige vergadering</span>
+                  <span className="lsub">
+                    {fmtDate(lm.meeting_date, { day: 'numeric', month: 'long' })}
+                    {lmDecisions.length > 0 && ` · ${lmDecisions.length} ${lmDecisions.length === 1 ? 'besluit' : 'besluiten'}`}
+                  </span>
+                </span>
+                <Icon name="chevron" className="chev" />
+              </button>
+            )}
+
+            <InstallHint />
+          </div>
+        </div>
       )}
 
-      {tab === 'acties' && <ActionsTab data={data} me={me} act={act} />}
+      {tab === 'acties' && <ActionsTab data={data} me={me} act={act} focusId={focusId} showDoneInit={showDoneInit} onFocused={() => setFocusId(null)} />}
 
       {tab === 'activiteiten' && (
         <div className="section">
@@ -614,7 +655,7 @@ export default function Page() {
         <div className="inner">
           {[['home', 'Home'], ['acties', 'Acties'], ['activiteiten', 'Activiteiten'], ['agenda', 'Agenda'], ['wist', 'Wist u dat']].map(([k, l]) => (
             <button key={k} className={`tab ${navTab === k ? 'on' : ''}`} aria-current={navTab === k ? 'page' : undefined} onClick={() => go(k)}>
-              <Icon name={k} />
+              <Icon name={k === 'home' && navTab === 'home' ? 'homeFilled' : k} />
               <span>{l}</span>
             </button>
           ))}

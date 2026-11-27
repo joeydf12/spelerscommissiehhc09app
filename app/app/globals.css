@@ -1,35 +1,47 @@
-/* ===== Clubkleur: alleen --brand wordt (vanuit Beheer > Instellingen) ingesteld; de rest wordt afgeleid ===== */
+/* ===== Clubkleuren: --brand (blauw) en --cta (oranje) worden in Beheer > Instellingen gekozen; de rest wordt afgeleid ===== */
 :root {
-  --brand: #166534;        /* hoofdkleur (knoppen, kop) */
-  --brand-ink: #ffffff;    /* tekstkleur op de hoofdkleur (wordt automatisch wit of donker) */
-  --accent: var(--accent-l, var(--brand));  /* kleur voor links en actieve tekst op een kaart (wordt automatisch donker genoeg gemaakt) */
+  --brand: #1e3a8a;        /* hoofdkleur: knoppen, actieve tab, keuzes */
+  --brand-ink: #ffffff;    /* tekst op de hoofdkleur (automatisch wit of donker) */
+  --cta: #f7931e;          /* tweede clubkleur: grote actieknoppen, tellers */
+  --cta-ink: #16181d;      /* tekst op de tweede clubkleur (wit haalt op oranje geen 4,5:1) */
+  --accent: var(--accent-l, var(--brand));  /* links en actieve tekst, altijd minstens 5,2:1 op de kaart */
+  --primary: var(--brand);
+  --primary-ink: var(--brand-ink);
   --brand-dark: color-mix(in srgb, var(--brand) 75%, #000);
-  --brand-soft: color-mix(in srgb, var(--brand) 12%, var(--card));
+  --brand-soft: color-mix(in srgb, var(--brand) 9%, var(--card));
+  --cta-soft: color-mix(in srgb, var(--cta) 16%, var(--card));
   /* ================================================================================================ */
-  --bg: #f3f5f3;
+  --bg: #f4f6fa;
   --card: #ffffff;
-  --card2: #f6f8f6;
-  --text: #17211c;
-  --muted: #55655d;
-  --line: #dde5e0;
-  --line-strong: #75857d;
-  --red: #b42318;
+  --card2: #f1f4f9;
+  --text: #111a33;
+  --muted: #566079;
+  --line: #e4e8f0;
+  --line-strong: #7b859b;
+  --red: #c0261a;
   --amber: #9a5b00;
   --violet: #5b3fb3;
-  --blue: #2f4cc4;
-  --red-soft: color-mix(in srgb, var(--red) 11%, var(--card));
-  --amber-soft: color-mix(in srgb, var(--amber) 13%, var(--card));
-  --violet-soft: color-mix(in srgb, var(--violet) 12%, var(--card));
-  --blue-soft: color-mix(in srgb, var(--blue) 11%, var(--card));
-  --overlay: rgba(0, 0, 0, .5);
-  --radius: 14px;
+  --blue: #2a4bc0;
+  --green: #16a34a;
+  --red-soft: color-mix(in srgb, var(--red) 10%, var(--card));
+  --amber-soft: color-mix(in srgb, var(--amber) 12%, var(--card));
+  --violet-soft: color-mix(in srgb, var(--violet) 11%, var(--card));
+  --blue-soft: color-mix(in srgb, var(--blue) 10%, var(--card));
+  --overlay: rgba(10, 18, 40, .45);
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(17, 26, 51, .05), 0 4px 18px rgba(17, 26, 51, .07);
+  --card-border: transparent;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: var(--accent-d, color-mix(in srgb, var(--brand) 50%, #ffffff));
-    --bg: #0f1511; --card: #172019; --card2: #1c271f; --text: #e8efe9; --muted: #9db0a4; --line: #2a3830; --line-strong: #5f7167;
-    --red: #f08a80; --amber: #f0b75c; --violet: #b9a6f5; --blue: #9db0ff;
+    --accent: var(--accent-d, color-mix(in srgb, var(--brand) 45%, #ffffff));
+    --primary: var(--accent);
+    --primary-ink: #0c1222;
+    --bg: #0c1222; --card: #141c30; --card2: #1b2540; --text: #e9eefb; --muted: #a3aec6; --line: #26314d; --line-strong: #68759b;
+    --red: #f4867c; --amber: #f0b75c; --violet: #b9a6f5; --blue: #9db0ff; --green: #4ade80;
     --overlay: rgba(0, 0, 0, .65);
+    --shadow: none;
+    --card-border: var(--line);
     color-scheme: dark;
   }
 }
@@ -359,3 +371,178 @@ ul.decisions li { margin-bottom: 8px; }
 .listrow:first-of-type { border-top: 0; }
 .editbox { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .admin-h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 8px 0 0; font-weight: 600; }
+
+/* =====================================================================
+   Ontwerp 2 (november 2026): licht, blauw/oranje, kaarten met schaduw,
+   witte kop, iconen. Overschrijft de oudere regels hierboven.
+   ===================================================================== */
+body { background: var(--bg); }
+.ic { width: 22px; height: 22px; flex: none; }
+
+/* Kop: wit met ronde grijze icoonknoppen */
+.topbar { background: var(--card); color: var(--text); box-shadow: 0 1px 0 var(--line); padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+.topbar .title { font-size: 18px; }
+.topbar .sub { color: var(--muted); opacity: 1; }
+.topbar .avatar { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--line); }
+.iconbtn { background: var(--card2); color: var(--text); border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 14px; font-weight: 600; }
+.iconbtn .ic, .iconbtn svg { width: 21px; height: 21px; }
+.iconbtn.on { background: var(--brand-soft); color: var(--accent); }
+.topbar :focus-visible, .meetingcard :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .iconbtn:hover { background: var(--line); } }
+
+/* Kaarten */
+.card { border: 1px solid var(--card-border); box-shadow: var(--shadow); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.card.soft { box-shadow: none; }
+
+/* Knoppen */
+.btn { background: var(--primary); color: var(--primary-ink); border-radius: 12px; padding: 11px 18px; }
+.btn.small { border-radius: 10px; }
+.btn.ghost { background: var(--card); color: var(--accent); border: 1.5px solid var(--line-strong); }
+.btn.danger { background: var(--card); color: var(--red); border: 1.5px solid var(--red); }
+.btn.cta { background: var(--cta); color: var(--cta-ink); font-size: 17px; min-height: 52px; border-radius: 14px; }
+.btn.block { width: 100%; }
+.btn .ic { width: 20px; height: 20px; margin-right: 8px; }
+.chip { border-color: var(--line-strong); color: var(--text); background: var(--card); }
+.chip.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.statusbtns button { border-radius: 12px; border: 1.5px solid var(--line-strong); color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; }
+.statusbtns button.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.statusbtns button .ic { width: 18px; height: 18px; }
+.check input[type=checkbox]:checked::before { background: var(--primary); border-color: var(--primary); }
+.check input[type=checkbox]:checked::after { border-color: var(--primary-ink); }
+
+/* Tabbalk */
+.tabs { background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(17, 26, 51, .05); }
+.tabs .inner { max-width: 720px; }
+.tab { color: var(--muted); min-height: 62px; }
+.tab .ic { width: 25px; height: 25px; }
+.tab span { font-size: 12.5px; }
+.tab.on { color: var(--accent); box-shadow: none; }
+.tab.on span { font-weight: 800; }
+
+/* Tellers */
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--cta); color: var(--cta-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Melding bovenaan (info en dringend) */
+.banner { border-radius: 16px; padding: 14px 16px; gap: 12px; align-items: center; background: var(--blue-soft); color: var(--text); font-size: 15.5px; }
+.banner .ic { color: var(--accent); width: 26px; height: 26px; }
+.banner.late { background: var(--red-soft); }
+.banner.late .ic { color: var(--red); }
+.banner.warn { background: var(--blue-soft); }
+.banner .cta { flex-basis: 100%; }
+
+/* Vergaderkaart: wit met oranje icoon en grote actieknop */
+.meetingcard { background: var(--card); color: var(--text); border: 1px solid var(--card-border); }
+.meetingcard .mhead { display: flex; gap: 14px; align-items: flex-start; }
+.meetingcard .mtile { width: 52px; height: 52px; border-radius: 14px; background: var(--cta); color: #fff; display: grid; place-items: center; flex: none; }
+.meetingcard .mtile .ic { width: 28px; height: 28px; }
+.meetingcard .mlabel { font-size: 16px; font-weight: 600; }
+.meetingcard .big { font-size: 24px; font-weight: 800; line-height: 1.2; margin: 2px 0; }
+.meetingcard .mtitle { font-size: 18px; font-weight: 600; }
+.meetingcard .small { color: var(--muted); opacity: 1; }
+.meetingcard .btn.cta { margin-top: 14px; }
+
+/* Kom je? */
+.attend .attend-q { font-size: 22px; font-weight: 800; margin: 0 0 12px; display: block; }
+
+/* Lijstkaarten op Home */
+.listcard { padding: 6px 0 4px; }
+.listcard .lhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; }
+.listcard .lhead h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; }
+.lrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 18px; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; color: var(--text); font-size: 16px; cursor: pointer; }
+.listcard .lhead + .lrow { border-top: 0; }
+.lrow .grow { min-width: 0; }
+.lrow .lsub { font-size: 14px; color: var(--muted); display: block; }
+.lrow .ic.chev { width: 18px; height: 18px; color: var(--muted); }
+.lrow .ic.bullet { width: 14px; height: 14px; color: var(--accent); }
+.due { font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.due.late { color: var(--red); }
+.due.soon { color: var(--accent); }
+.linkcard { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; min-height: 72px; }
+.linkcard .ltitle { font-size: 17px; font-weight: 700; display: block; }
+.linkcard .lsub { color: var(--muted); font-size: 15px; display: block; }
+.linkcard .ic.lead { width: 30px; height: 30px; }
+.linkcard .ic.chev { width: 18px; height: 18px; color: var(--muted); }
+.ic.green { color: var(--green); }
+.ic.orange { color: var(--cta); }
+.ic.blue { color: var(--accent); }
+.tipcard { background: var(--cta-soft); box-shadow: none; display: flex; gap: 14px; align-items: flex-start; }
+.tipcard > .ic { width: 34px; height: 34px; color: var(--text); }
+@media (hover: hover) {
+  .lrow:hover, button.linkcard:hover { background: var(--card2); }
+}
+
+/* Home in twee kolommen op een breed scherm */
+.homegrid { display: grid; gap: 0 18px; }
+@media (min-width: 900px) {
+  .shell.wide-home { max-width: 1080px; }
+  .homegrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* Actiepunt dat je vanaf Home opent, kort oplichten */
+.card.flash { box-shadow: 0 0 0 3px var(--cta), var(--shadow); }
+
+/* Kiesscherm */
+.login { position: relative; overflow: hidden; isolation: isolate; padding: 34px 16px 28px; }
+.login::before { content: ""; position: absolute; top: -70px; right: -100px; width: 280px; height: 200px; border-radius: 50%; background: var(--cta); transform: rotate(-18deg); z-index: -1; }
+.login::after { content: ""; position: absolute; top: -50px; right: -140px; width: 280px; height: 190px; border-radius: 50%; background: var(--brand); transform: rotate(-18deg); z-index: -1; }
+.login .logo { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--card), 0 6px 20px rgba(17, 26, 51, .15); background: var(--card); }
+.login h1 { font-size: 34px; font-weight: 800; margin: 14px 0 0; letter-spacing: -.01em; }
+.login .clubsub { font-size: 19px; font-weight: 500; margin: 0 0 14px; color: var(--text); }
+.login .intro { color: var(--text); font-size: 16px; margin-bottom: 22px; }
+.faces { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; }
+.face { background: none; border: 0; border-radius: 14px; padding: 6px 2px; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text); min-height: 44px; }
+.face .avatar { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--line); }
+.face.last { border: 0; }
+.face.last .avatar { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--cta); }
+.face:active { background: var(--brand-soft); }
+.lastnote { font-size: 12px; }
+.login .adminbtn { margin-top: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line-strong); color: var(--text); font-weight: 600; font-size: 16px; text-decoration: none; }
+@media (hover: hover) { .face:hover { border: 0; background: var(--card2); } .login .adminbtn:hover { border-color: var(--accent); } }
+@media (min-width: 600px) { .faces { gap: 22px 12px; } }
+
+/* Dialogen */
+.modal { border-radius: 24px; padding: 24px 20px 20px; position: relative; }
+.modal h3 { font-size: 22px; }
+.xbtn { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: var(--text); border-radius: 50%; display: grid; place-items: center; }
+.xbtn .ic { width: 24px; height: 24px; }
+
+/* Pincode met cijfertoetsen */
+.pinhead { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pinhead .ic { width: 26px; height: 26px; }
+.pinhead h3 { margin: 0; }
+.pinfield { text-align: center; font-size: 28px; letter-spacing: .5em; padding: 10px 0 10px .5em; border-radius: 14px; margin-top: 14px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.keypad button { min-height: 56px; border-radius: 14px; border: 0; background: var(--card2); color: var(--text); font-size: 24px; font-weight: 600; display: grid; place-items: center; }
+.keypad button:active { background: var(--line); }
+.keypad button .ic { width: 26px; height: 26px; }
+
+/* Welkom */
+.welcome { text-align: center; }
+.welcome h3 { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 6px 0 4px; }
+.welcome .lead { color: var(--muted); margin: 0 0 14px; }
+.checklist { list-style: none; padding: 0; margin: 0 auto 8px; text-align: left; max-width: 300px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-size: 16.5px; }
+.checklist .ic { width: 24px; height: 24px; color: var(--cta); flex: none; }
+.welcome details.more summary { justify-content: center; gap: 6px; }
+.welcome details.more[open] { text-align: left; }
+
+/* Profielmenu en foto */
+.profilehead { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 8px; }
+.profilehead h3 { margin: 0; }
+.menu { gap: 0; }
+.menu button { display: flex; align-items: center; gap: 14px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 6px; min-height: 56px; font-size: 17px; font-weight: 500; color: var(--text); }
+.menu button .ic { width: 24px; height: 24px; }
+@media (hover: hover) { .menu button:hover { background: var(--card2); } }
+.photobig { position: relative; width: 150px; height: 150px; margin: 6px auto 12px; }
+.photobig .avatar { width: 150px !important; height: 150px !important; font-size: 60px !important; box-shadow: 0 6px 20px rgba(17, 26, 51, .15); }
+.photobig .cambadge { position: absolute; right: 2px; bottom: 6px; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--text); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(17, 26, 51, .2); }
+.stack { display: grid; gap: 10px; }
+.stack .btn { width: 100%; min-height: 50px; }
+
+/* Meldingen en voortgang in de nieuwe kleuren */
+.busybar { background: var(--cta); }
+.toast { background: #111a33; }
+.skel-bar { background: var(--card); box-shadow: 0 1px 0 var(--line); opacity: 1; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+button.linkcard { display: flex; }
