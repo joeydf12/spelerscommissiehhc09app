@@ -1,0 +1,1141 @@
+<title>Spelersraad HHC'09</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Opzet: een smalle kolom zoals op de telefoon voor leden, breder (1040px) voor beheer.
+   Clubkleur: alleen --brand hieronder (of via Instellingen in de pagina) bepaalt alle accenten. */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --brand: #166534;
+  --brand-ink: #ffffff;
+  --accent: var(--brand);
+  --bg: #f3f5f3;
+  --surface: #ffffff;
+  --surface-2: #f6f8f6;
+  --fg: #17211c;
+  --muted: #5a6a62;
+  --line: #dde5e0;
+  --line-strong: #75857d;
+  --red: #b42318;
+  --amber: #9a5b00;
+  --violet: #5b3fb3;
+  --blue: #2f4cc4;
+  --brand-soft: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  --red-soft: color-mix(in srgb, var(--red) 11%, var(--surface));
+  --amber-soft: color-mix(in srgb, var(--amber) 13%, var(--surface));
+  --violet-soft: color-mix(in srgb, var(--violet) 12%, var(--surface));
+  --blue-soft: color-mix(in srgb, var(--blue) 11%, var(--surface));
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: color-mix(in srgb, var(--brand) 50%, #ffffff);
+    --bg: #0f1511; --surface: #172019; --surface-2: #1c271f; --fg: #e8efe9; --muted: #9db0a4; --line: #2a3830; --line-strong: #5f7167;
+    --red: #f08a80; --amber: #f0b75c; --violet: #b9a6f5; --blue: #9db0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --accent: color-mix(in srgb, var(--brand) 50%, #ffffff);
+  --bg: #0f1511; --surface: #172019; --surface-2: #1c271f; --fg: #e8efe9; --muted: #9db0a4; --line: #2a3830; --line-strong: #5f7167;
+  --red: #f08a80; --amber: #f0b75c; --violet: #b9a6f5; --blue: #9db0ff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  background: var(--bg); color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--brand); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Voorbeeldbalk */
+.demo {
+  background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted);
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 2px max(16px, env(safe-area-inset-right, 0px)) 2px max(16px, env(safe-area-inset-left, 0px));
+}
+.demo button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; padding: 4px 12px; font-size: 13px; min-height: 44px; font-weight: 600; }
+
+.shell { max-width: 560px; margin: 0 auto; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); min-height: 100vh; }
+.shell.wide { max-width: 1040px; }
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.topbar {
+  background: var(--brand); color: var(--brand-ink); padding-top: 12px; padding-bottom: 12px;
+  display: flex; align-items: center; gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.topbar .grow { flex: 1; min-width: 0; }
+.topbar .title { font-family: var(--font-head); font-weight: 700; font-size: 17px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar .sub { font-size: 13px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logo { height: 34px; width: auto; border-radius: 6px; display: block; }
+.iconbtn { background: rgba(255,255,255,.16); border: 0; color: inherit; border-radius: 10px; padding: 8px 10px; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; }
+.iconbtn:hover { background: rgba(255,255,255,.26); }
+.iconbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.avatarbtn { background: none; border: 0; padding: 3px; border-radius: 50%; line-height: 0; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 700; object-fit: cover; flex: none; background: #94a3b8; }
+
+.login { padding-top: 28px; padding-bottom: 28px; text-align: center; }
+.login h1 { margin: 10px 0 4px; font-size: 28px; }
+.login p { margin: 0 0 22px; color: var(--muted); }
+.faces { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.face { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 8px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; }
+.face:hover { border-color: var(--accent); }
+.face:active { background: var(--brand-soft); }
+.adminlink { margin-top: 18px; background: none; border: 0; color: var(--muted); font-size: 15px; text-decoration: underline; min-height: 44px; min-width: 88px; }
+
+.section { padding-top: 18px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+.banner { padding: 12px 14px; border-radius: var(--radius); font-size: 15px; }
+.banner.ok { background: var(--brand-soft); }
+.banner.warn { background: var(--amber-soft); }
+.banner.late { background: var(--red-soft); }
+button.banner { width: 100%; border: 0; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+button.banner:active { filter: brightness(.97); }
+@media (max-width: 420px) { .topbar .sub { display: none; } }
+
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line); z-index: 30; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); }
+.tabs .inner { display: flex; width: 100%; max-width: 560px; }
+.tab { flex: 1; background: none; border: 0; padding: 13px 2px 11px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.tab.on { color: var(--accent); box-shadow: inset 0 3px 0 var(--brand); }
+
+.admintabs { display: flex; gap: 6px; padding-top: 12px; flex-wrap: wrap; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.chip { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.chip.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+.card h3 { margin: 0 0 4px; font-size: 17px; }
+.card.soft { background: var(--brand-soft); border-color: transparent; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row.wrap { flex-wrap: wrap; }
+.row.top { align-items: flex-start; }
+.grow { flex: 1; min-width: 0; }
+.empty { text-align: center; color: var(--muted); padding: 18px 10px; }
+.meetingcard { background: var(--brand); color: var(--brand-ink); border: 0; }
+.meetingcard .big { font-family: var(--font-head); font-size: 24px; font-weight: 700; text-transform: capitalize; line-height: 1.2; margin: 2px 0; }
+.meetingcard .small { opacity: .9; }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.pill.open { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+.pill.bezig { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.pill.wacht { background: var(--violet-soft); color: var(--violet); border-color: transparent; }
+.pill.klaar, .pill.update { background: var(--brand-soft); color: var(--accent); border-color: transparent; }
+.pill.late { background: var(--red-soft); color: var(--red); border-color: transparent; }
+
+.statusbtns { display: flex; gap: 6px; margin-top: 10px; }
+.statusbtns button { flex: 1; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 9px 2px; font-weight: 600; font-size: 14px; }
+.statusbtns button.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.linkbtn { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 6px 0; font-size: 14px; text-align: left; }
+.linkbtn.red { color: var(--red); }
+
+.thread { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.msg { display: flex; gap: 10px; margin-bottom: 12px; }
+.bubble { background: var(--surface-2); border-radius: 12px; padding: 8px 12px; flex: 1; min-width: 0; }
+.who { font-size: 13px; font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.when { font-weight: 400; color: var(--muted); font-size: 12px; }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
+
+input[type=text], input[type=password], input[type=date], input[type=number], textarea, select {
+  width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; background: var(--surface); min-width: 0;
+}
+input[type=color] { border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); padding: 2px; height: 40px; width: 52px; }
+textarea { min-height: 70px; resize: vertical; }
+label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+.btn { background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; text-decoration: none; display: inline-block; text-align: center; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn.danger { background: var(--surface); color: var(--red); border: 1px solid var(--red); }
+.btn.small { padding: 7px 12px; font-size: 14px; }
+.formrow { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.formrow.wrap { flex-wrap: wrap; }
+.formrow > * { min-width: 0; }
+
+.reacts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.react { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 3px 10px; font-size: 15px; line-height: 1.5; display: inline-flex; gap: 5px; align-items: center; }
+.react span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.react.on { background: var(--brand-soft); border-color: var(--accent); }
+.react:disabled { cursor: default; }
+.atts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.thumb { height: 96px; max-width: 160px; width: auto; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.filechip { display: inline-block; padding: 7px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--accent); overflow-wrap: anywhere; }
+.filebtn { cursor: pointer; }
+.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: var(--surface); border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; max-height: 88vh; overflow-y: auto; }
+.modal h3 { margin: 0 0 4px; }
+.err { color: var(--red); font-size: 14px; margin-top: 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #17211c; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 70; max-width: 90vw; font-size: 14px; }
+
+details.arch { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }
+details.arch summary { list-style: none; padding: 14px; cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+details.arch summary::-webkit-details-marker { display: none; }
+details.arch .inside { padding: 0 14px 14px; }
+details.arch ul, .card ul.plain { margin: 4px 0 10px 18px; padding: 0; }
+.notes { white-space: pre-wrap; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+
+.admingrid { display: grid; gap: 14px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.admingrid > * { min-width: 0; }
+@media (min-width: 860px) { .admingrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.logtime { white-space: nowrap; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: flex-start; }
+.check input[type=checkbox] { margin-top: 5px; width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
+.done { text-decoration: line-through; color: var(--muted); }
+.sep { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.timeline { list-style: none; margin: 6px 0 14px; padding: 0; }
+.timeline li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.timeline .t { min-width: 56px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .card, .face, .chip, .btn, .tab, .react { transition: border-color .18s, background-color .18s, color .18s; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Tikdoelen: minimaal 44x44 px op telefoon en touchscreen */
+@media (max-width: 700px), (pointer: coarse) {
+  .iconbtn { min-height: 44px; min-width: 44px; }
+  .chip { min-height: 44px; display: inline-flex; align-items: center; }
+  .btn, .btn.small { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .statusbtns button { min-height: 44px; }
+  .linkbtn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+  .react { min-height: 44px; min-width: 44px; justify-content: center; }
+  select, input[type=text], input[type=password], input[type=date], input[type=number] { min-height: 44px; }
+  .linkbtn { min-width: 44px; justify-content: center; }
+  .check { align-items: center; }
+  .formrow { gap: 10px; }
+  .adminscroll { flex-wrap: nowrap !important; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; }
+  .adminscroll .chip { flex: none; scroll-snap-align: start; }
+  input[type=color] { min-height: 44px; min-width: 48px; }
+}
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 6px 2px; }
+.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab span { font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.check input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 44px; height: 44px; margin: 0; flex: none; display: grid; place-content: center; background: transparent; cursor: pointer; accent-color: var(--brand); }
+.check input[type=checkbox]::before { content: ""; grid-area: 1 / 1; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 6px; background: var(--surface); }
+.check input[type=checkbox]:checked::before { background: var(--brand); border-color: var(--brand); }
+.check input[type=checkbox]:checked::after { content: ""; grid-area: 1 / 1; width: 6px; height: 12px; border: solid var(--brand-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+.check input[type=checkbox]:disabled { cursor: default; opacity: .6; }
+.check { align-items: center; }
+.statusbtns { gap: 8px; } .reacts { gap: 8px; } .admintabs { gap: 8px; }
+.logtime, .timeline .t, .meetingcard .big, .table td { font-variant-numeric: tabular-nums; }
+textarea { field-sizing: content; max-height: 45vh; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { filter: brightness(1.08); }
+  .btn.ghost:hover, .btn.danger:hover { background: var(--brand-soft); filter: none; }
+  .chip:hover:not(.on) { border-color: var(--accent); color: var(--fg); }
+  .tab:hover:not(.on) { color: var(--fg); }
+  .react:not(:disabled):hover, .statusbtns button:not(.on):hover { border-color: var(--accent); }
+  .linkbtn:hover { text-decoration: underline; }
+}
+.cta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--surface); color: var(--fg); padding: 10px 14px; z-index: 100; border-radius: 0 0 10px 0; font-weight: 600; }
+.skip:focus { left: 0; }
+.skip { min-height: 44px; display: inline-flex; align-items: center; }
+.shake { animation: none; }
+</style>
+
+<div class="demo" id="demo"></div>
+<div id="app"></div>
+<div id="toastbox" role="status" aria-live="polite"></div>
+<a class="skip" href="#main">Naar de inhoud</a>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- Labels (zelfde als in de echte app) ---------- */
+const EMOJIS = ['👍', '❤️', '😂', '👏', '🔥'];
+const KIND = { info: 'Ter info', bespreken: 'Bespreken', besluit: 'Besluit nodig', rondvraag: 'Rondvraag' };
+const STAT = { open: 'Open', bezig: 'Bezig', wacht: 'Wacht', klaar: 'Klaar' };
+const PRIO = { hoog: 'Hoog', normaal: 'Normaal', laag: 'Laag' };
+const REC = { geen: 'Eenmalig', wekelijks: 'Elke week', maandelijks: 'Elke maand' };
+const ATT = { komt: 'Aanwezig', misschien: 'Misschien', komt_niet: 'Afwezig' };
+const ASTAT = { idee: 'Idee', gepland: 'Gepland', afgerond: 'Afgerond' };
+const DEMO_PIN = '1234';
+const SAMPLE_EVENTS = [
+  { id: 'ev1', title: 'Jeugdtoernooi', start: 'za 6 jun. 09:00', date: '', time: '09:00', location: 'Sportpark' },
+  { id: 'ev2', title: 'Nieuwjaarsreceptie', start: 'zo 10 jan. 15:00', date: '', time: '15:00', location: 'Kantine' },
+];
+
+/* ---------- Datum en tijd ---------- */
+const TZ = 'Europe/Amsterdam';
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayS = () => ymd(new Date());
+const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+const D = (s) => new Date(s + 'T12:00:00');
+const fmtDate = (s, o) => D(s).toLocaleDateString('nl-NL', o || { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtShort = (s) => fmtDate(s, { day: 'numeric', month: 'short' });
+const fmtTime = (t) => new Date(t).toLocaleString('nl-NL', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const daysUntil = (s) => Math.round((D(s) - D(todayS())) / 864e5);
+function countdown(s) {
+  const n = daysUntil(s);
+  if (n === 0) return 'vandaag';
+  if (n === 1) return 'morgen';
+  if (n > 1) return `over ${n} dagen`;
+  if (n === -1) return 'gisteren';
+  return `${Math.abs(n)} dagen geleden`;
+}
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Voorbeeldgegevens (verzonnen) ---------- */
+function seed() {
+  const names = [['Jan', '#166534'], ['Johan', '#1d4ed8'], ['Jeffrey', '#b45309'], ['Remco', '#7e22ce'], ['Stef', '#be123c'], ['Nancy', '#0f766e'], ['Naomi', '#c2410c'], ['Joey', '#475569']];
+  const members = names.map(([name, color], i) => ({ id: 'm' + (i + 1), name, color, active: true, photo: null, last_seen: null, visits: 0 }));
+  const seen = { Jan: [2, 14], Johan: [50, 9], Jeffrey: [24 * 9, 3], Remco: [5, 21], Stef: [30, 12], Nancy: [24 * 4, 6], Joey: [1, 17] };
+  members.forEach((m) => { if (seen[m.name]) { m.last_seen = ago(seen[m.name][0]); m.visits = seen[m.name][1]; } });
+  const id = (n) => members.find((m) => m.name === n).id;
+  const s = {
+    members,
+    meetings: [
+      { id: 'mt1', meeting_date: plus(-28), title: 'Spelersraad overleg', status: 'afgerond', created_at: ago(24 * 40), updated_at: ago(24 * 27),
+        notes: 'Opening door de voorzitter. Vorige acties doorgenomen.\nTenues: drie leveranciers vergeleken, we vragen offertes op.\nKantine: nieuwe openingstijden besproken.\nRondvraag: ballen voor de jeugd zijn bijna op.' },
+      { id: 'mt2', meeting_date: plus(14), title: 'Spelersraad overleg', status: 'gepland', created_at: ago(30), updated_at: ago(30), notes: '' },
+    ],
+    decisions: [],
+    agenda: [], actions: [], people: [], subtasks: [], comments: [], reactions: [], wist: [], activities: [], items: [], schedule: [], attendance: [], attachments: [], log: [],
+    settings: { club_name: "Spelersraad HHC'09", brand_color: '#166534', logo: null },
+  };
+  s.decisions = [
+    { id: 'd1', meeting: 'mt1', text: 'We vragen offertes op bij drie leveranciers voor nieuwe tenues.' },
+    { id: 'd2', meeting: 'mt1', text: 'De kantine sluit bij thuiswedstrijden een half uur na het laatste fluitsignaal.' },
+  ];
+  s.agenda = [
+    { id: 'ag0', meeting: 'mt1', title: 'Tenues volgend seizoen', kind: 'bespreken', duration: 20, discussed: true, carried: 0, by: id('Remco'), byName: 'Remco', desc: '', created_at: ago(24 * 35) },
+    { id: 'ag1', meeting: 'mt2', title: 'Keuze nieuwe tenues', kind: 'besluit', duration: 15, discussed: false, carried: 0, by: id('Remco'), byName: 'Remco', desc: 'Offertes zijn binnen, we willen een keuze maken.', created_at: ago(70) },
+    { id: 'ag2', meeting: 'mt2', title: 'Planning Sinterklaasavond', kind: 'bespreken', duration: 20, discussed: false, carried: 0, by: id('Nancy'), byName: 'Nancy', desc: 'Taken verdelen en schema vastleggen.', created_at: ago(60) },
+    { id: 'ag3', meeting: 'mt2', title: 'Kantinetijden bij thuiswedstrijden', kind: 'info', duration: 5, discussed: false, carried: 1, by: id('Jan'), byName: 'Jan', desc: '', created_at: ago(24 * 20) },
+    { id: 'ag4', meeting: 'mt2', title: 'Wie zorgt voor nieuwe ballen bij de jeugd?', kind: 'rondvraag', duration: null, discussed: false, carried: 0, by: id('Joey'), byName: 'Joey', desc: '', created_at: ago(20) },
+  ];
+  s.actions = [
+    { id: 'ac1', title: 'Offertes tenues opvragen', desc: 'Bij drie leveranciers, graag met levertijd erbij.', assignee: id('Remco'), meeting: 'mt1', decision: 'd1', deadline: plus(-3), priority: 'hoog', recurrence: 'geen', status: 'bezig', waiting: '', created_at: ago(24 * 27) },
+    { id: 'ac2', title: 'Poster Sinterklaasavond ontwerpen', desc: '', assignee: id('Nancy'), meeting: 'mt1', decision: null, deadline: plus(10), priority: 'normaal', recurrence: 'geen', status: 'open', waiting: '', created_at: ago(24 * 27) },
+    { id: 'ac3', title: 'Kantinerooster controleren', desc: 'Elke maand even nalopen of alle diensten gevuld zijn.', assignee: id('Jan'), meeting: 'mt1', decision: 'd2', deadline: plus(5), priority: 'normaal', recurrence: 'maandelijks', status: 'wacht', waiting: 'reactie van het bestuur', created_at: ago(24 * 27) },
+    { id: 'ac4', title: 'Ledenlijst bijwerken', desc: '', assignee: id('Naomi'), meeting: 'mt1', decision: null, deadline: plus(-10), priority: 'laag', recurrence: 'geen', status: 'klaar', waiting: '', created_at: ago(24 * 27) },
+    { id: 'ac5', title: 'Ideeënbus ophangen bij de kantine', desc: '', assignee: id('Joey'), meeting: 'mt1', decision: null, deadline: plus(20), priority: 'laag', recurrence: 'geen', status: 'open', waiting: '', created_at: ago(24 * 27) },
+  ];
+  s.people = [{ t: 'action', target: 'ac1', member: id('Stef') }];
+  s.subtasks = [
+    { id: 'st1', action: 'ac1', title: 'Leveranciers benaderen', done: true },
+    { id: 'st2', action: 'ac1', title: 'Offertes vergelijken', done: true },
+    { id: 'st3', action: 'ac1', title: 'Overzicht delen met de groep', done: false },
+  ];
+  s.comments = [
+    { id: 'c1', t: 'action', target: 'ac1', kind: 'update', author: id('Remco'), authorName: 'Remco', body: 'Twee offertes binnen. De derde leverancier reageert nog niet.', created_at: ago(70) },
+    { id: 'c2', t: 'action', target: 'ac1', kind: 'reactie', author: id('Jan'), authorName: 'Jan', body: 'Kunnen we bij de derde ook even bellen?', created_at: ago(20) },
+    { id: 'c3', t: 'agenda', target: 'ag1', kind: 'reactie', author: id('Stef'), authorName: 'Stef', body: 'Ik denk dat we kunnen kiezen voor de goedkoopste met het beste materiaal.', created_at: ago(40) },
+  ];
+  s.attachments = [
+    { id: 'at1', t: 'comment', target: 'c1', name: 'offerte-sportshop.pdf', mime: 'application/pdf', url: '', size: 214000 },
+    { id: 'at2', t: 'meeting', target: 'mt1', name: 'tenue-ontwerpen.pdf', mime: 'application/pdf', url: '', size: 880000 },
+  ];
+  s.reactions = [
+    { id: uid(), t: 'comment', target: 'c2', member: id('Remco'), emoji: '👍' },
+    { id: uid(), t: 'wist', target: 'w1', member: id('Jan'), emoji: '😂' },
+    { id: uid(), t: 'wist', target: 'w1', member: id('Stef'), emoji: '😂' },
+  ];
+  s.wist = [
+    { id: 'w1', body: 'er afgelopen zondag veertien koppen koffie zijn gezet en er maar drie zijn opgedronken?', author: id('Jan'), authorName: 'Jan', created_at: ago(50) },
+    { id: 'w2', body: 'de nieuwe ballen nog steeds in de kast bij de kleedkamers liggen?', author: id('Nancy'), authorName: 'Nancy', created_at: ago(200) },
+    { id: 'w3', body: 'het volgende keer weer iemand moet denken aan de lampen uit te doen?', author: id('Stef'), authorName: 'Stef', created_at: ago(10) },
+  ];
+  s.activities = [
+    { id: 'av1', title: 'Sinterklaasavond', desc: 'Gezellige avond voor alle spelers en hun gezin, met bingo en een bezoek van Sinterklaas.', date: '2026-12-05', time: '19:00', location: 'Kantine', status: 'gepland', event: null, created_at: ago(100) },
+    { id: 'av2', title: 'Teamdag en toernooi', desc: 'Idee voor het voorjaar: een dag met toernooi en barbecue.', date: '', time: '', location: '', status: 'idee', event: null, created_at: ago(24 * 9) },
+  ];
+  s.items = [
+    { id: 'it1', activity: 'av1', title: 'Boodschappen doen', assignee: id('Jan'), deadline: '2026-12-03', needed: 1, done: false, sort: 1, created_at: ago(100) },
+    { id: 'it2', activity: 'av1', title: 'Bar bemannen', assignee: null, deadline: '', needed: 3, done: false, sort: 2, created_at: ago(100) },
+    { id: 'it3', activity: 'av1', title: 'Cadeautjes inpakken', assignee: id('Nancy'), deadline: plus(-1), needed: 2, done: false, sort: 3, created_at: ago(100) },
+    { id: 'it4', activity: 'av1', title: 'Muziek regelen', assignee: id('Johan'), deadline: '', needed: 1, done: true, sort: 4, created_at: ago(100) },
+  ];
+  s.people.push({ t: 'activity_item', target: 'it2', member: id('Stef') }, { t: 'activity_item', target: 'it2', member: id('Joey') }, { t: 'activity_item', target: 'it3', member: id('Naomi') });
+  s.schedule = [
+    { id: 'sc1', activity: 'av1', time: '19:00', desc: 'Inloop met warme chocolademelk', sort: 1 },
+    { id: 'sc2', activity: 'av1', time: '19:30', desc: 'Welkom door de voorzitter', sort: 2 },
+    { id: 'sc3', activity: 'av1', time: '20:00', desc: 'Sinterklaas komt binnen', sort: 3 },
+    { id: 'sc4', activity: 'av1', time: '21:30', desc: 'Bingo', sort: 4 },
+    { id: 'sc5', activity: 'av1', time: '23:00', desc: 'Opruimen', sort: 5 },
+  ];
+  s.attendance = [
+    { meeting: 'mt2', member: id('Jan'), status: 'komt' }, { meeting: 'mt2', member: id('Johan'), status: 'komt' },
+    { meeting: 'mt2', member: id('Jeffrey'), status: 'misschien' }, { meeting: 'mt2', member: id('Remco'), status: 'komt' },
+    { meeting: 'mt2', member: id('Nancy'), status: 'komt_niet' },
+    { meeting: 'mt1', member: id('Jan'), status: 'komt' }, { meeting: 'mt1', member: id('Remco'), status: 'komt' }, { meeting: 'mt1', member: id('Naomi'), status: 'komt' },
+  ];
+  s.log = [
+    { id: 1, at: ago(20), actor: 'Jan', action: 'Reactie geplaatst', details: 'Offertes tenues opvragen: Kunnen we bij de derde ook even bellen?' },
+    { id: 2, at: ago(30), actor: 'Beheerder', action: 'Vergadering aangemaakt', details: 'Spelersraad overleg' },
+    { id: 3, at: ago(70), actor: 'Remco', action: 'Update geplaatst', details: 'Offertes tenues opvragen: Twee offertes binnen.' },
+  ];
+  return s;
+}
+
+/* ---------- Toestand ---------- */
+let S = seed();
+const ui = {
+  me: null, admin: false, view: 'member', tab: 'home', sub: 'volgende', atab: 'vergadering',
+  open: new Set(), welcomed: new Set(), seen: {}, cf: null, pin: false, welcome: false, photoModal: false,
+  search: '', logq: '', waitEdit: null, selMeeting: 'mt2', selActivity: 'av1', np: [], afilter: 'open',
+  events: false, toast: '', showText: '', backups: [{ name: 'backup-2026-11-08-03-00.json', size: 48200 }], pinErr: '',
+};
+let prevCf = null;
+const wipe = new Set();
+const log = (actor, action, details) => { S.log.unshift({ id: Date.now() + Math.random(), at: new Date().toISOString(), actor, action, details: details || '' }); };
+
+/* ---------- Hulpfuncties (zelfde logica als lib/format.js) ---------- */
+const byId = (arr, i) => arr.find((x) => x.id === i);
+const mem = (i) => byId(S.members, i);
+const activeMembers = () => S.members.filter((m) => m.active);
+const peopleOf = (t, i) => S.people.filter((p) => p.t === t && p.target === i).map((p) => p.member);
+const isLate = (a) => a.status !== 'klaar' && !!a.deadline && a.deadline < todayS();
+const isTaskLate = (i) => !i.done && !!i.deadline && i.deadline < todayS();
+const mineAction = (a, me) => !!me && me !== 'admin' && (a.assignee === me || peopleOf('action', a.id).includes(me));
+const mineTask = (t, me) => !!me && me !== 'admin' && (t.assignee === me || peopleOf('activity_item', t.id).includes(me));
+const openActionsFor = (me) => S.actions.filter((a) => a.status !== 'klaar' && mineAction(a, me));
+const openTasksFor = (me) => {
+  const active = new Set(S.activities.filter((a) => a.status !== 'afgerond').map((a) => a.id));
+  return S.items.filter((i) => !i.done && active.has(i.activity) && mineTask(i, me));
+};
+function nextMeeting() {
+  const t = todayS();
+  const pl = S.meetings.filter((m) => m.status === 'gepland').sort((a, b) => a.meeting_date.localeCompare(b.meeting_date));
+  return pl.find((m) => m.meeting_date >= t) || pl[0] || null;
+}
+const lastMeeting = () => S.meetings.filter((m) => m.status === 'afgerond').sort((a, b) => b.meeting_date.localeCompare(a.meeting_date))[0] || null;
+const minutes = (l) => { const m = /^\s*(\d{1,2})[:.](\d{2})/.exec(l || ''); return m ? +m[1] * 60 + +m[2] : null; };
+function sortSchedule(rows) {
+  const l = [...rows];
+  if (l.length && l.every((r) => minutes(r.time) !== null)) return l.sort((a, b) => minutes(a.time) - minutes(b.time) || a.sort - b.sort);
+  return l.sort((a, b) => a.sort - b.sort);
+}
+const PR = { hoog: 0, normaal: 1, laag: 2 };
+const sortActions = (l) => [...l].sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || PR[a.priority] - PR[b.priority]);
+const sortActivities = (l) => [...l].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+const fmtSize = (n) => (!n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+const actorName = () => (ui.me === 'admin' ? 'Voorzitter' : mem(ui.me)?.name || '?');
+
+/* ---------- Kleine bouwstenen ---------- */
+function avatar(m, size = 40) {
+  if (!m) return `<span class="avatar" aria-hidden="true" style="width:${size}px;height:${size}px;font-size:${Math.max(12, size * .42)}px">?</span>`;
+  if (m.photo) return `<img class="avatar" src="${esc(m.photo)}" alt="${esc(m.name)}" style="width:${size}px;height:${size}px">`;
+  return `<span class="avatar" aria-hidden="true" style="width:${size}px;height:${size}px;font-size:${Math.max(12, size * .42)}px;background:${esc(m.color)}">${esc(m.name.slice(0, 1).toUpperCase())}</span>`;
+}
+const pill = (t, k = '', title = '') => `<span class="pill ${k}" ${title ? `title="${esc(title)}"` : ''}>${esc(t)}</span>`;
+const sel = (opts, val, attrs = '') => `<select ${attrs}>${Object.entries(opts).map(([k, l]) => `<option value="${esc(k)}" ${k === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+const memberSelect = (val, attrs, blank) => `<select ${attrs}><option value="">${esc(blank)}</option>${activeMembers().map((m) => `<option value="${m.id}" ${m.id === val ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`;
+const icon = (n) => ({
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>',
+  acties: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 2 2 3-3"/><path d="M12 8h8"/><path d="m4 16 2 2 3-3"/><path d="M12 17h8"/></svg>',
+  activiteiten: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  agenda: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  wist: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+}[n]);
+const logoImg = () => (S.settings.logo ? `<img class="logo" src="${esc(S.settings.logo)}" alt="">` : '');
+const confirmBtn = (key, label, cls, attrs) => `<button class="${cls}" data-a="${attrs.a}" ${attrs.data || ''} data-cf="${key}">${ui.cf === key ? 'Zeker weten?' : label}</button>`;
+
+/* ---------- Reacties, berichten, bijlagen ---------- */
+function reactions(t, target) {
+  const list = S.reactions.filter((r) => r.t === t && r.target === target);
+  const can = ui.me && ui.me !== 'admin';
+  const b = EMOJIS.map((e) => {
+    const ids = list.filter((r) => r.emoji === e).map((r) => r.member);
+    if (!can && !ids.length) return '';
+    return `<button class="react ${ids.includes(ui.me) ? 'on' : ''}" aria-pressed="${ids.includes(ui.me)}" aria-label="${e}${ids.length ? ', ' + ids.length + ' keer' : ''}" ${can ? '' : 'disabled'} title="${esc(ids.map((i) => mem(i)?.name).join(', '))}" data-a="react" data-t="${t}" data-id="${target}" data-e="${e}">${e}${ids.length ? `<span>${ids.length}</span>` : ''}</button>`;
+  }).join('');
+  return `<div class="reacts">${b}</div>`;
+}
+function attachments(t, target) {
+  const l = S.attachments.filter((a) => a.t === t && a.target === target);
+  if (!l.length) return '';
+  return `<div class="atts">${l.map((a) => (a.mime.startsWith('image/') && a.url
+    ? `<a href="${esc(a.url)}" target="_blank" rel="noreferrer"><img class="thumb" src="${esc(a.url)}" alt="${esc(a.name)}"></a>`
+    : `<span class="filechip">${esc(a.name)} ${a.size ? '(' + fmtSize(a.size) + ')' : ''}</span>`)).join('')}</div>`;
+}
+function thread(t, target, isAssignee) {
+  const list = S.comments.filter((c) => c.t === t && c.target === target);
+  const key = `${t}_${target}`;
+  return `<div class="thread">
+    ${list.length ? '' : '<div class="muted small" style="margin-bottom:10px">Nog geen berichten.</div>'}
+    ${list.map((c) => `<div class="msg">${avatar(mem(c.author) || { name: c.authorName, color: '#475569' }, 30)}
+      <div class="bubble"><div class="who">${esc(c.authorName)} ${pill(c.kind === 'update' ? 'Update' : 'Reactie', c.kind)} <span class="when">${fmtTime(c.created_at)}</span></div>
+      ${c.body ? `<div class="body">${esc(c.body)}</div>` : ''}
+      ${attachments('comment', c.id)}${reactions('comment', c.id)}
+      ${c.author === ui.me || ui.me === 'admin' ? `<button class="linkbtn small ${ui.cf === 'cd' + c.id ? 'red' : ''}" data-a="commentDel" data-id="${c.id}">${ui.cf === 'cd' + c.id ? 'Zeker weten?' : 'verwijder'}</button>` : ''}</div></div>`).join('')}
+    <textarea id="cb_${key}" class="draft" aria-label="${isAssignee ? 'Update' : 'Reactie'}" placeholder="${isAssignee ? 'Plaats een update over dit punt…' : 'Schrijf een reactie…'}"></textarea>
+    <div class="formrow wrap">
+      <label class="btn ghost small filebtn" style="position:relative">Foto toevoegen<input type="file" accept="image/*" id="cf_${key}"></label>
+      <span class="grow"></span>
+      <button class="btn small" data-a="comment" data-t="${t}" data-id="${target}">${isAssignee ? 'Update plaatsen' : 'Reactie plaatsen'}</button>
+    </div></div>`;
+}
+
+/* ---------- Actiepunten ---------- */
+function actionCard(a, showAssignee = true) {
+  const owner = mem(a.assignee);
+  const mates = peopleOf('action', a.id).map(mem).filter(Boolean);
+  const mine = mineAction(a, ui.me);
+  const canEdit = ui.me === 'admin' || mine;
+  const subs = S.subtasks.filter((s) => s.action === a.id);
+  const dec = a.decision ? byId(S.decisions, a.decision) : null;
+  const isOpen = ui.open.has('a' + a.id);
+  const cc = S.comments.filter((c) => c.t === 'action' && c.target === a.id).length;
+  const late = isLate(a);
+  const others = [owner && owner.id !== ui.me ? owner : null, ...mates.filter((m) => m.id !== ui.me)].filter(Boolean);
+  return `<div class="card">
+    <div class="row top">${showAssignee ? avatar(owner, 36) : ''}
+      <div class="grow"><h3 class="${a.status === 'klaar' ? 'done' : ''}">${esc(a.title)}</h3>
+        <div class="row wrap small muted">
+          ${showAssignee ? `<span>${owner ? esc(owner.name) : 'Niemand toegewezen'}${mates.length ? ' + ' + esc(mates.map((m) => m.name).join(', ')) : ''}</span>` : (others.length ? `<span>Samen met ${esc(others.map((m) => m.name).join(', '))}</span>` : '')}
+          ${pill(STAT[a.status], a.status)}
+          ${a.status === 'wacht' && a.waiting ? pill('Wacht op: ' + a.waiting, 'wacht') : ''}
+          ${a.priority === 'hoog' ? pill('Hoge prioriteit', 'late') : a.priority === 'laag' ? pill('Lage prioriteit') : ''}
+          ${a.deadline ? pill((late ? 'Te laat · ' : 'Deadline ') + fmtShort(a.deadline), late ? 'late' : '') : ''}
+          ${a.recurrence !== 'geen' ? pill('Herhaalt: ' + REC[a.recurrence].toLowerCase()) : ''}
+          ${subs.length ? pill(`${subs.filter((s) => s.done).length}/${subs.length} stappen`) : ''}
+        </div></div></div>
+    ${dec ? `<div class="small muted" style="margin-top:6px">Voortkomend uit besluit: “${esc(dec.text)}”</div>` : ''}
+    ${a.desc ? `<div class="small" style="margin-top:8px;white-space:pre-wrap">${esc(a.desc)}</div>` : ''}
+    ${canEdit ? `<div class="statusbtns">${Object.entries(STAT).map(([k, l]) => `<button class="${a.status === k ? 'on' : ''}" aria-pressed="${a.status === k}" data-a="status" data-id="${a.id}" data-s="${k}">${l}</button>`).join('')}</div>` : ''}
+    ${ui.waitEdit === a.id ? `<div class="formrow"><input type="text" id="w_${a.id}" class="draft" placeholder="Waar of op wie wacht je?" value="${esc(a.waiting)}"><button class="btn small" data-a="waitSave" data-id="${a.id}">Opslaan</button></div>` : ''}
+    ${reactions('action', a.id)}
+    <button class="linkbtn" data-a="toggle" data-k="a${a.id}">${isOpen ? 'Verberg stappen en berichten' : `Stappen, updates en reacties (${cc})`}</button>
+    ${isOpen ? subtasks(a, canEdit) + thread('action', a.id, mine) : ''}
+  </div>`;
+}
+function subtasks(a, canEdit) {
+  const l = S.subtasks.filter((s) => s.action === a.id);
+  return `<div style="margin-top:10px"><b>Stappen</b>
+    ${l.length ? '' : '<div class="muted small">Nog geen stappen.</div>'}
+    ${l.map((s) => `<div class="check" style="padding:6px 0"><input type="checkbox" ${s.done ? 'checked' : ''} ${canEdit ? '' : 'disabled'} data-c="subToggle" data-id="${s.id}" aria-label="${esc(s.title)}"><span class="grow ${s.done ? 'done' : ''}">${esc(s.title)}</span>${canEdit ? `<button class="linkbtn small" data-a="subDel" data-id="${s.id}">weg</button>` : ''}</div>`).join('')}
+    ${canEdit ? `<div class="formrow"><input type="text" id="sub_${a.id}" class="draft" placeholder="Nieuwe stap" data-enter="subAdd" data-id="${a.id}"><button class="btn small" data-a="subAdd" data-id="${a.id}">Toevoegen</button></div>` : ''}</div>`;
+}
+
+/* ---------- Agenda ---------- */
+function agendaCard(it) {
+  const isOpen = ui.open.has('g' + it.id);
+  const cc = S.comments.filter((c) => c.t === 'agenda' && c.target === it.id).length;
+  return `<div class="card"><h3>${esc(it.title)}</h3>
+    <div class="row wrap small muted">${pill(KIND[it.kind], it.kind === 'besluit' ? 'bezig' : it.kind === 'rondvraag' ? 'update' : '')}
+      ${it.duration ? pill(it.duration + ' min') : ''}${it.carried ? pill('Doorgeschoven' + (it.carried > 1 ? ` (${it.carried}×)` : ''), 'wacht') : ''}
+      <span>Aangedragen door ${esc(it.byName || 'onbekend')}</span></div>
+    ${it.desc ? `<div class="small" style="margin-top:8px;white-space:pre-wrap">${esc(it.desc)}</div>` : ''}
+    ${reactions('agenda', it.id)}
+    <button class="linkbtn" data-a="toggle" data-k="g${it.id}">${isOpen ? 'Verberg reacties' : `Reacties (${cc})`}</button>
+    ${isOpen ? thread('agenda', it.id, false) : ''}</div>`;
+}
+function meetingCard(m, agenda) {
+  if (!m) return `<div class="card meetingcard"><div class="small">Volgende vergadering</div><div class="big" style="text-transform:none">Nog niet gepland</div><div class="small">De voorzitter plant de datum zodra die bekend is.</div></div>`;
+  const total = (agenda || []).reduce((n, a) => n + (a.duration || 0), 0);
+  return `<div class="card meetingcard"><div class="small">Volgende vergadering</div><div class="big">${fmtDate(m.meeting_date)}</div>
+    <div class="small">${countdown(m.meeting_date)} · ${esc(m.title)}${total ? ` · agenda ca. ${total} min` : ''}</div></div>`;
+}
+function attendanceBar(m) {
+  if (!m) return '';
+  const rows = S.attendance.filter((r) => r.meeting === m.id);
+  const mine = rows.find((r) => r.member === ui.me)?.status;
+  const act = activeMembers();
+  const inAct = rows.filter((r) => act.some((x) => x.id === r.member));
+  const cnt = (s) => inAct.filter((r) => r.status === s).length;
+  return `<div class="card"><b>Kom je naar de vergadering?</b>
+    <div class="statusbtns">${Object.entries(ATT).map(([k, l]) => `<button class="${mine === k ? 'on' : ''}" aria-pressed="${mine === k}" data-a="attend" data-id="${m.id}" data-s="${k}">${l}</button>`).join('')}</div>
+    <div class="small muted" style="margin-top:8px">${cnt('komt')} komen · ${cnt('misschien')} misschien · ${cnt('komt_niet')} afwezig · ${act.length - inAct.length} nog niet doorgegeven</div></div>`;
+}
+
+/* ---------- Activiteiten ---------- */
+function activityCard(a) {
+  const items = S.items.filter((i) => i.activity === a.id).sort((x, y) => x.sort - y.sort);
+  const sched = sortSchedule(S.schedule.filter((r) => r.activity === a.id));
+  const done = items.filter((i) => i.done).length;
+  const mine = items.filter((i) => !i.done && mineTask(i, ui.me)).length;
+  const cc = S.comments.filter((c) => c.t === 'activity' && c.target === a.id).length;
+  const isOpen = ui.open.has('v' + a.id);
+  const isMember = ui.me && ui.me !== 'admin';
+  return `<div class="card">
+    <div class="row wrap"><h3 class="grow" style="margin:0">${esc(a.title)}</h3>${pill(ASTAT[a.status], a.status === 'afgerond' ? 'klaar' : a.status === 'idee' ? '' : 'open')}</div>
+    <div class="small muted" style="margin-top:4px">${a.date ? `<span style="text-transform:capitalize">${fmtDate(a.date)}</span>` : 'Datum nog niet bekend'}${a.time ? ' · ' + esc(a.time) : ''}${a.location ? ' · ' + esc(a.location) : ''}${a.date && a.status !== 'afgerond' ? ' · ' + countdown(a.date) : ''}</div>
+    <div class="row wrap small" style="margin-top:8px">${pill(items.length ? `${done} van ${items.length} taken klaar` : 'Nog geen taken', items.length && done === items.length ? 'klaar' : '')}${mine ? pill(mine === 1 ? 'Jij hebt 1 taak' : `Jij hebt ${mine} taken`, 'bezig') : ''}${a.event ? pill('Clubagenda') : ''}</div>
+    ${reactions('activity', a.id)}
+    <button class="linkbtn" data-a="toggle" data-k="v${a.id}">${isOpen ? 'Verberg details' : 'Bekijk schema, taken en reacties'}</button>
+    ${isOpen ? `${a.desc ? `<div class="small" style="white-space:pre-wrap;margin-bottom:12px">${esc(a.desc)}</div>` : ''}
+      <b>Schema</b>${sched.length ? `<ul class="timeline">${sched.map((r) => `<li><span class="t">${esc(r.time) || '·'}</span><span class="grow">${esc(r.desc)}</span></li>`).join('')}</ul>` : '<div class="muted small" style="margin:4px 0 12px">Het schema is nog niet ingevuld.</div>'}
+      <b>Taken</b>${items.length ? '' : '<div class="muted small" style="margin:4px 0 8px">Er zijn nog geen taken.</div>'}
+      ${items.map((i) => {
+        const owner = mem(i.assignee); const vols = peopleOf('activity_item', i.id).map(mem).filter(Boolean);
+        const filled = (owner ? 1 : 0) + vols.length; const iAm = mineTask(i, ui.me); const can = ui.me === 'admin' || iAm; const full = filled >= i.needed;
+        return `<div class="check sep"><input type="checkbox" ${i.done ? 'checked' : ''} ${can ? '' : 'disabled'} data-c="taskToggle" data-id="${i.id}" aria-label="${esc(i.title)}">
+          <div class="grow"><div class="${i.done ? 'done' : ''}">${esc(i.title)}</div>
+          <div class="row wrap small muted">${owner ? `<span class="row" style="gap:6px">${avatar(owner, 20)}${esc(owner.name)}</span>` : ''}${vols.map((v) => `<span class="row" style="gap:6px">${avatar(v, 20)}${esc(v.name)}</span>`).join('')}${filled === 0 ? '<span>Nog niemand</span>' : ''}
+            ${i.needed > 1 ? pill(`${filled} van ${i.needed} plekken`, full ? 'klaar' : 'wacht') : ''}${i.deadline ? pill((isTaskLate(i) ? 'Te laat · ' : 'Voor ') + fmtShort(i.deadline), isTaskLate(i) ? 'late' : '') : ''}</div>
+          ${isMember && !i.done && !iAm && !full ? `<button class="btn ghost small" style="margin-top:6px" data-a="join" data-id="${i.id}" data-j="1">Ik help mee</button>` : ''}
+          ${isMember && vols.some((v) => v.id === ui.me) ? `<button class="linkbtn small" data-a="join" data-id="${i.id}" data-j="0">Toch niet meedoen</button>` : ''}</div></div>`;
+      }).join('')}
+      <div style="margin-top:10px"><b>Reacties (${cc})</b></div>${thread('activity', a.id, false)}` : ''}
+  </div>`;
+}
+
+/* ---------- Nieuw sinds je laatste bezoek ---------- */
+function computeNew() {
+  const me = ui.me; const since = new Date(ui.seen[me] || Date.now());
+  const after = (ts) => !!ts && new Date(ts) > since;
+  const out = []; const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const m = S.meetings.filter((x) => after(x.created_at)); if (m.length) out.push(['agenda', pl(m.length, 'nieuwe vergadering gepland', 'nieuwe vergaderingen gepland')]);
+  const n = S.meetings.filter((x) => x.status === 'afgerond' && after(x.updated_at)); if (n.length) out.push(['archief', pl(n.length, 'vergadering met nieuwe notulen', 'vergaderingen met nieuwe notulen')]);
+  const a = S.agenda.filter((x) => after(x.created_at) && x.by !== me); if (a.length) out.push(['agenda', pl(a.length, 'nieuw agendapunt', 'nieuwe agendapunten')]);
+  const ma = S.actions.filter((x) => after(x.created_at) && mineAction(x, me)); if (ma.length) out.push(['acties', pl(ma.length, 'nieuw actiepunt voor jou', 'nieuwe actiepunten voor jou')]);
+  const c = S.comments.filter((x) => after(x.created_at) && x.author !== me && x.t === 'action' && mineAction(byId(S.actions, x.target) || {}, me));
+  if (c.length) out.push(['acties', pl(c.length, 'nieuw bericht bij jouw actiepunten', 'nieuwe berichten bij jouw actiepunten')]);
+  const ac = S.activities.filter((x) => after(x.created_at)); if (ac.length) out.push(['activiteiten', pl(ac.length, 'nieuwe activiteit', 'nieuwe activiteiten')]);
+  const w = S.wist.filter((x) => after(x.created_at) && x.author !== me); if (w.length) out.push(['wist', pl(w.length, 'nieuwe wist-u-dat', 'nieuwe wist-u-datjes')]);
+  return out;
+}
+
+/* ---------- Ledenpagina's ---------- */
+function banner(slim) {
+  const acts = openActionsFor(ui.me), tasks = openTasksFor(ui.me);
+  const total = acts.length + tasks.length; const late = acts.filter(isLate).length + tasks.filter(isTaskLate).length;
+  if (slim) return total ? `<div class="section" style="padding-top:12px"><button class="banner ${late ? 'late' : 'warn'} slim" data-a="go" data-t="acties"><span>Je hebt <b>${total}</b> ${total === 1 ? 'openstaand punt' : 'openstaande punten'}${late ? `, <b>${late}</b> te laat` : ''}</span><span aria-hidden="true">→</span></button></div>` : '';
+  if (!total) return `<div class="section" style="padding-top:14px"><div class="banner ok" role="status">Je hebt niets openstaan. Goed bezig.</div></div>`;
+  return `<div class="section" style="padding-top:14px"><div class="banner ${late ? 'late' : 'warn'}" role="status">Je hebt <b>${total}</b> ${total === 1 ? 'openstaand punt' : 'openstaande punten'}${late ? `, waarvan <b>${late}</b> te laat` : ''}.
+    <div class="cta"><button class="btn small" data-a="go" data-t="acties">${late ? 'Naar de punten die te laat zijn' : 'Naar mijn punten'}</button></div></div></div>`;
+}
+function viewHome() {
+  const nm = nextMeeting(), lm = lastMeeting();
+  const agendaNext = nm ? S.agenda.filter((a) => a.meeting === nm.id) : [];
+  const my = sortActions(openActionsFor(ui.me)); const tasks = openTasksFor(ui.me);
+  const news = computeNew();
+  const dec = lm ? S.decisions.filter((d) => d.meeting === lm.id) : [];
+  return `${banner()}
+    <div class="section">${meetingCard(nm, agendaNext)}${attendanceBar(nm)}</div>
+    ${news.length ? `<div class="section" style="padding-top:4px"><div class="card soft"><b>Nieuw sinds je laatste bezoek</b><ul class="plain">${news.map(([t, x]) => `<li><button class="linkbtn" data-a="go" data-t="${t}">${esc(x)}</button></li>`).join('')}</ul><button class="btn ghost small" data-a="markRead">Alles gelezen</button></div></div>` : ''}
+    <div class="section"><h2>Mijn actiepunten</h2>${my.length ? my.map((a) => actionCard(a, false)).join('') : '<div class="card empty">Geen openstaande actiepunten.</div>'}</div>
+    ${tasks.length ? `<div class="section"><h2>Mijn taken bij activiteiten</h2>${tasks.map((t) => `<div class="card"><div class="check"><input type="checkbox" data-c="taskToggle" data-id="${t.id}" aria-label="${esc(t.title)}"><div class="grow"><div>${esc(t.title)}</div><div class="small muted">${esc(byId(S.activities, t.activity)?.title || '')}${t.deadline ? ' · voor ' + fmtShort(t.deadline) : ''}${isTaskLate(t) ? ' · <b style="color:var(--red)">te laat</b>' : ''}</div></div></div></div>`).join('')}<button class="linkbtn" data-a="go" data-t="activiteiten">Naar alle activiteiten</button></div>` : ''}
+    <div class="section"><h2>Vorige vergadering${lm ? ' · ' + fmtDate(lm.meeting_date, { day: 'numeric', month: 'long' }) : ''}</h2>
+      ${lm ? `<div class="card">${dec.length ? `<b>Besluiten</b><ul class="plain">${dec.map((d) => `<li>${esc(d.text)}</li>`).join('')}</ul>` : ''}${lm.notes ? `<div class="notes">${esc(lm.notes)}</div>` : '<div class="muted small">Geen notulen ingevuld.</div>'}<button class="linkbtn" data-a="go" data-t="archief">Alle vergaderingen bekijken</button></div>` : '<div class="card empty">Er is nog geen vergadering afgerond.</div>'}</div>`;
+}
+function viewActions() {
+  const scope = ui.afScope || 'mine';
+  const list = sortActions(S.actions.filter((a) => (scope === 'mine' ? mineAction(a, ui.me) : true)).filter((a) => (ui.showDone ? true : a.status !== 'klaar')));
+  return `<div class="section"><div class="row wrap" style="margin-bottom:12px">
+    <button class="chip ${scope === 'mine' ? 'on' : ''}" aria-pressed="${scope === 'mine'}" data-a="afScope" data-v="mine">Mijn acties</button><button class="chip ${scope === 'all' ? 'on' : ''}" aria-pressed="${scope === 'all'}" data-a="afScope" data-v="all">Iedereen</button>
+    <button class="chip ${ui.showDone ? 'on' : ''}" aria-pressed="${!!ui.showDone}" data-a="showDone">Ook afgeronde</button></div>
+    ${list.length ? list.map((a) => actionCard(a, scope === 'all')).join('') : '<div class="card empty">Geen actiepunten om te tonen.</div>'}</div>`;
+}
+function viewActivities() {
+  const act = sortActivities(S.activities.filter((a) => a.status !== 'afgerond')); const fin = sortActivities(S.activities.filter((a) => a.status === 'afgerond')).reverse();
+  return `<div class="section">${S.activities.length ? '' : '<div class="card empty">Er zijn nog geen activiteiten.</div>'}${act.map(activityCard).join('')}${fin.length ? `<h2 style="margin-top:20px">Afgerond</h2>${fin.map(activityCard).join('')}` : ''}</div>`;
+}
+function viewAgenda() {
+  const nm = nextMeeting(); const ag = nm ? S.agenda.filter((a) => a.meeting === nm.id) : [];
+  const main = ag.filter((a) => a.kind !== 'rondvraag'), ron = ag.filter((a) => a.kind === 'rondvraag');
+  return `<div class="section" style="padding-bottom:0"><div class="row wrap"><button class="chip ${ui.sub === 'volgende' ? 'on' : ''}" aria-pressed="${ui.sub === 'volgende'}" data-a="sub" data-v="volgende">Volgende vergadering</button><button class="chip ${ui.sub === 'archief' ? 'on' : ''}" aria-pressed="${ui.sub === 'archief'}" data-a="sub" data-v="archief">Archief</button></div></div>
+  ${ui.sub === 'volgende' ? `<div class="section">${meetingCard(nm, ag)}${attendanceBar(nm)}<h2 style="margin-top:6px">Agenda</h2>
+    ${main.length ? main.map(agendaCard).join('') : '<div class="card empty">Nog geen agendapunten. Draag er zelf een aan.</div>'}
+    ${ron.length ? `<h2 style="margin-top:18px">Rondvraag</h2>${ron.map(agendaCard).join('')}` : ''}${addAgenda()}</div>` : viewArchive()}`;
+}
+function addAgenda() {
+  if (!ui.addOpen) return `<button class="btn" data-a="addOpen">+ Punt of rondvraag aandragen</button>`;
+  return `<div class="card"><label class="f" style="margin-top:0">Waar wil je het over hebben?</label><input type="text" id="ag_title" class="draft" maxlength="200">
+    <label class="f">Wat voor punt is het?</label>${sel(KIND, 'bespreken', 'id="ag_kind" class="draft"')}
+    <label class="f">Toelichting (niet verplicht)</label><textarea id="ag_desc" class="draft"></textarea>
+    <div class="formrow"><button class="btn ghost" data-a="addClose">Annuleren</button><button class="btn grow" data-a="agendaAdd">Op de agenda zetten</button></div></div>`;
+}
+function viewArchive() {
+  const fin = S.meetings.filter((m) => m.status === 'afgerond').sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+  return `<div class="section">${fin.length ? '' : '<div class="card empty">Het archief is nog leeg.</div>'}${fin.map((m) => {
+    const dec = S.decisions.filter((d) => d.meeting === m.id), ag = S.agenda.filter((a) => a.meeting === m.id), ac = S.actions.filter((a) => a.meeting === m.id);
+    const att = S.attendance.filter((r) => r.meeting === m.id); const names = (s) => att.filter((r) => r.status === s).map((r) => mem(r.member)?.name).filter(Boolean).join(', ');
+    return `<details class="arch"><summary><span style="text-transform:capitalize">${fmtDate(m.meeting_date)}</span><span class="muted small">${esc(m.title)}</span></summary><div class="inside">
+      ${dec.length ? `<b>Besluiten</b><ul class="plain">${dec.map((d) => `<li>${esc(d.text)}</li>`).join('')}</ul>` : ''}
+      ${ag.length ? `<b>Agenda</b><ul class="plain">${ag.map((a) => `<li>${esc(a.title)} <span class="muted small">(${KIND[a.kind]}${a.discussed ? ', besproken' : ''})</span></li>`).join('')}</ul>` : ''}
+      ${m.notes ? `<b>Notulen</b><div class="notes" style="margin-top:6px">${esc(m.notes)}</div>` : ''}
+      ${S.attachments.some((x) => x.t === 'meeting' && x.target === m.id) ? `<div style="margin-top:10px"><b>Bijlagen</b>${attachments('meeting', m.id)}</div>` : ''}
+      ${ac.length ? `<div style="height:10px"></div><b>Actiepunten uit deze vergadering</b><ul class="plain">${ac.map((a) => `<li>${esc(a.title)} (${esc(mem(a.assignee)?.name || 'niemand')}, ${STAT[a.status].toLowerCase()})</li>`).join('')}</ul>` : ''}
+      ${att.length ? `<div class="small muted" style="margin-top:10px">${Object.entries(ATT).map(([k, l]) => (names(k) ? `${l}: ${esc(names(k))}. ` : '')).join('')}</div>` : ''}</div></details>`;
+  }).join('')}</div>`;
+}
+function viewWist() {
+  return `<div class="section"><div class="card"><b>Wist u dat…</b><div class="small muted" style="margin:2px 0 8px">Iedereen mag hier altijd iets plaatsen. Hou het gezellig.</div>
+    <textarea id="wist_new" class="draft" maxlength="500" aria-label="Wist u dat" placeholder="Wist u dat…" data-input="wistcount"></textarea><div class="small muted" id="wist_count" style="text-align:right;margin-top:4px">0/500</div><div class="formrow"><button class="btn grow" data-a="wistAdd">Plaatsen</button></div></div>
+    ${S.wist.length ? '' : '<div class="card empty">Er is nog niets geplaatst. Wees de eerste.</div>'}
+    ${[...S.wist].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((w) => `<div class="card"><div class="row top">${avatar(mem(w.author) || { name: w.authorName, color: '#475569' }, 32)}<div class="grow"><div class="small"><b>${esc(w.authorName)}</b> <span class="muted">· ${fmtTime(w.created_at)}</span></div><div style="white-space:pre-wrap;margin-top:2px">Wist u dat ${esc(w.body)}</div></div></div>
+      ${reactions('wist', w.id)}${w.author === ui.me || ui.me === 'admin' ? `<button class="linkbtn small ${ui.cf === 'wd' + w.id ? 'red' : ''}" data-a="wistDel" data-id="${w.id}">${ui.cf === 'wd' + w.id ? 'Zeker weten?' : 'verwijder'}</button>` : ''}</div>`).join('')}</div>`;
+}
+function viewSearch() {
+  const docs = []; const add = (tab, label, title, text = '') => docs.push({ tab, label, title, text, hay: `${title} ${text}`.toLowerCase() });
+  S.meetings.forEach((m) => add(m.status === 'afgerond' ? 'archief' : 'agenda', 'Vergadering', `${m.title} · ${fmtDate(m.meeting_date, { day: 'numeric', month: 'long', year: 'numeric' })}`, m.notes));
+  S.decisions.forEach((x) => add('archief', 'Besluit', x.text));
+  S.agenda.forEach((a) => add('agenda', 'Agendapunt', a.title, a.desc));
+  S.actions.forEach((a) => add('acties', 'Actiepunt', a.title, a.desc + ' ' + a.waiting));
+  S.subtasks.forEach((x) => add('acties', 'Stap', x.title));
+  S.activities.forEach((a) => add('activiteiten', 'Activiteit', a.title, a.desc + ' ' + a.location));
+  S.items.forEach((x) => add('activiteiten', 'Taak', x.title));
+  S.schedule.forEach((x) => add('activiteiten', 'Schema', x.desc, x.time));
+  S.wist.forEach((x) => add('wist', 'Wist u dat', x.body, x.authorName));
+  const tabFor = { agenda: 'agenda', action: 'acties', activity: 'activiteiten' };
+  S.comments.forEach((x) => add(tabFor[x.t], 'Bericht', x.body, x.authorName));
+  const words = ui.search.toLowerCase().split(/\s+/).filter(Boolean);
+  const res = words.length ? docs.filter((d) => words.every((w) => d.hay.includes(w))) : [];
+  return `<div class="section"><input type="text" id="q" aria-label="Zoeken in alles" value="${esc(ui.search)}" data-input="search" placeholder="Zoek in alles: notulen, besluiten, acties, berichten…">
+    <div class="small muted" style="margin:8px 0 12px" aria-live="polite">${words.length ? `${res.length} ${res.length === 1 ? 'resultaat' : 'resultaten'}` : 'Typ een woord om te zoeken, bijvoorbeeld “tenues”.'}</div>
+    ${res.slice(0, 60).map((r) => `<button class="card" style="width:100%;text-align:left;display:block" data-a="go" data-t="${r.tab}"><div class="small">${pill(r.label)}</div><div style="font-weight:600;margin-top:4px">${esc(r.title.slice(0, 160))}</div>${r.text.trim() ? `<div class="small muted">${esc(r.text.trim().slice(0, 140))}</div>` : ''}</button>`).join('')}</div>`;
+}
+
+function viewMember() {
+  const me = mem(ui.me);
+  const nav = [['home', 'Home'], ['acties', 'Acties'], ['activiteiten', 'Activ.'], ['agenda', 'Agenda'], ['wist', 'Wist u dat']];
+  const body = { home: viewHome, acties: viewActions, activiteiten: viewActivities, agenda: viewAgenda, wist: viewWist, zoeken: viewSearch }[ui.tab]();
+  return `<div class="shell"><div class="topbar">
+    <button class="avatarbtn" data-a="photoOpen" aria-label="Je foto aanpassen" title="Je foto aanpassen">${avatar(me, 38)}</button>
+    <div class="grow"><h1 class="title" style="margin:0">${esc(me.name)}</h1><div class="sub">${esc(S.settings.club_name)}</div></div>
+    <button class="iconbtn" data-a="go" data-t="zoeken" aria-label="Zoeken" title="Zoeken">${icon('search')}</button>
+    <button class="iconbtn" data-a="welcomeOpen" aria-label="Uitleg" title="Uitleg">?</button>
+    <button class="iconbtn" data-a="switch">Wissel</button>
+    <button class="iconbtn" data-a="gear" aria-label="Instellingen (beheerder)" title="Instellingen (beheerder)">${icon('gear')}</button></div>
+    <main id="main">${ui.tab === 'home' || ui.tab === 'acties' ? '' : banner(true)}${body}</main>
+    <nav class="tabs" aria-label="Hoofdmenu"><div class="inner">${nav.map(([k, l]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-a="go" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span></button>`).join('')}</div></nav></div>`;
+}
+function viewLogin() {
+  return `<div class="shell"><div class="login gut">${S.settings.logo ? `<img class="logo" style="margin:0 auto;height:56px" src="${esc(S.settings.logo)}" alt="">` : ''}
+    <h1>${esc(S.settings.club_name)}</h1><p>Tik op jezelf om naar je profiel te gaan.</p>
+    <div class="faces">${activeMembers().map((m) => `<button class="face" data-a="pick" data-id="${m.id}">${avatar(m, 72)}${esc(m.name)}</button>`).join('')}</div>
+    <button class="adminlink" data-a="gear">Beheer</button></div></div>`;
+}
+
+/* ---------- Beheer ---------- */
+const ATABS = [['vergadering', 'Vergadering'], ['acties', 'Actiepunten'], ['activiteiten', 'Activiteiten'], ['wist', 'Wist u dat'], ['meldingen', 'Herinneringen'], ['leden', 'Leden'], ['zoeken', 'Zoeken'], ['instellingen', 'Instellingen'], ['logboek', 'Logboek']];
+const fld = (coll, id, f, extra = '') => `data-c="field" data-coll="${coll}" data-id="${id}" data-f="${f}" ${extra}`;
+function peoplePicker(list, exclude, attrs) {
+  return `<div class="row wrap" style="gap:6px">${activeMembers().filter((m) => m.id !== exclude).map((m) => `<button type="button" class="chip ${list.includes(m.id) ? 'on' : ''}" aria-pressed="${list.includes(m.id)}" ${attrs} data-m="${m.id}">${esc(m.name)}</button>`).join('')}</div>`;
+}
+function actionCreate(meetingId, decisions) {
+  const np = ui.np;
+  return `<div><input type="text" id="na_title" class="draft" placeholder="Wat moet er gebeuren?">
+    <div class="formrow wrap"><div style="flex:1;min-width:130px">${memberSelect(ui.naWho || '', 'id="na_who" class="draft" data-c="naWho"', 'Verantwoordelijke')}</div><input type="date" id="na_dl" class="draft" style="flex:1;min-width:140px"></div>
+    <label class="f">Samen met (niet verplicht)</label>${peoplePicker(np, ui.naWho, 'data-a="npToggle"')}
+    <div class="formrow wrap"><div style="flex:1;min-width:120px">${sel(Object.fromEntries(Object.entries(PRIO).map(([k, l]) => [k, 'Prioriteit: ' + l])), 'normaal', 'id="na_prio" class="draft"')}</div><div style="flex:1;min-width:120px">${sel(REC, 'geen', 'id="na_rec" class="draft"')}</div></div>
+    ${decisions && decisions.length ? `<div class="formrow"><select id="na_dec" class="draft"><option value="">Voortkomend uit besluit (niet verplicht)</option>${decisions.map((d) => `<option value="${d.id}">${esc(d.text.slice(0, 60))}</option>`).join('')}</select></div>` : ''}
+    <div class="formrow"><button class="btn" data-a="actionCreate" data-m="${meetingId || ''}">Actiepunt toevoegen</button></div></div>`;
+}
+function admMeetings() {
+  const sorted = [...S.meetings].sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+  const m = byId(S.meetings, ui.selMeeting) || null;
+  let right = '';
+  if (m) {
+    const members = activeMembers(); const ag = S.agenda.filter((a) => a.meeting === m.id); const dec = S.decisions.filter((d) => d.meeting === m.id); const acs = S.actions.filter((a) => a.meeting === m.id);
+    const atts = S.attachments.filter((a) => a.t === 'meeting' && a.target === m.id); const total = ag.reduce((n, a) => n + (a.duration || 0), 0);
+    right = `<div class="admingrid two"><div class="admingrid">
+      <div class="card"><div class="row wrap"><h3 class="grow">Gegevens en notulen</h3>${pill(m.status, m.status === 'afgerond' ? 'klaar' : 'open')}</div>
+        <label class="f">Titel</label><input type="text" value="${esc(m.title)}" ${fld('meetings', m.id, 'title')}>
+        <label class="f">Datum</label><input type="date" value="${m.meeting_date}" ${fld('meetings', m.id, 'meeting_date')}>
+        <label class="f">Notulen</label><textarea style="min-height:160px" placeholder="Wat is er besproken?" ${fld('meetings', m.id, 'notes')}>${esc(m.notes)}</textarea>
+        <div class="small muted" style="margin-top:6px">In dit voorbeeld wordt elk veld bewaard zodra je het verlaat. In de echte app staat er een Opslaan-knop.</div></div>
+      <div class="card"><h3>Bijlagen</h3><div class="muted small">Foto's of pdf's, maximaal 4 MB per bestand.</div>
+        ${atts.length ? atts.map((a) => `<div class="row sep"><span class="grow">${esc(a.name)} ${a.size ? '(' + fmtSize(a.size) + ')' : ''}</span><button class="linkbtn small ${ui.cf === 'ad' + a.id ? 'red' : ''}" data-a="attDel" data-id="${a.id}">${ui.cf === 'ad' + a.id ? 'Zeker weten?' : 'verwijder'}</button></div>`).join('') : '<div class="muted small" style="margin-top:6px">Nog geen bijlagen.</div>'}
+        <div class="formrow"><label class="btn ghost small filebtn" style="position:relative">+ Bijlage toevoegen<input type="file" accept="image/*,application/pdf" data-c="meetingFile" data-id="${m.id}"></label></div></div>
+      <div class="card"><h3>Besluiten</h3>${dec.length ? '' : '<div class="muted small">Nog geen besluiten.</div>'}
+        ${dec.map((d) => `<div class="formrow"><input type="text" value="${esc(d.text)}" ${fld('decisions', d.id, 'text')}><button class="linkbtn small ${ui.cf === 'dd' + d.id ? 'red' : ''}" data-a="decDel" data-id="${d.id}">${ui.cf === 'dd' + d.id ? 'Zeker weten?' : 'verwijder'}</button></div>`).join('')}
+        <div class="formrow"><input type="text" id="dec_new" class="draft" placeholder="Nieuw besluit" data-enter="decAdd" data-id="${m.id}"><button class="btn" data-a="decAdd" data-id="${m.id}">Toevoegen</button></div></div>
+      <div class="card"><h3>Aanwezigheid</h3><div class="muted small">Leden geven dit zelf door in hun profiel. Jij kunt het hier ook aanpassen.</div>
+        ${members.map((x) => { const r = S.attendance.find((a) => a.meeting === m.id && a.member === x.id); return `<div class="row sep">${avatar(x, 28)}<span class="grow">${esc(x.name)}</span><select style="width:auto" data-c="attAdmin" data-id="${m.id}" data-m="${x.id}"><option value="">Nog niet doorgegeven</option>${Object.entries(ATT).map(([k, l]) => `<option value="${k}" ${r?.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`; }).join('')}</div>
+      <div class="card"><div class="row wrap">${m.status === 'gepland' ? confirmBtn('fin' + m.id, 'Vergadering afronden', 'btn', { a: 'finish', data: `data-id="${m.id}"` }) : `<button class="btn ghost" data-a="reopen" data-id="${m.id}">Heropenen</button>`}${confirmBtn('delm' + m.id, 'Verwijderen', 'btn danger', { a: 'meetingDel', data: `data-id="${m.id}"` })}</div>
+        ${m.status === 'gepland' ? '<div class="small muted" style="margin-top:8px">Bij afronden gaat de vergadering naar het archief en schuiven niet-besproken agendapunten door naar de volgende vergadering.</div>' : ''}</div></div>
+      <div class="admingrid"><div class="card"><div class="row wrap"><h3 class="grow">Agenda</h3>${total ? pill('Totaal ca. ' + total + ' min') : ''}</div>
+        ${ag.length ? '' : '<div class="muted small">Nog geen agendapunten.</div>'}
+        ${ag.map((it) => `<div class="check sep"><input type="checkbox" ${it.discussed ? 'checked' : ''} ${fld('agenda', it.id, 'discussed')} title="Besproken"><div class="grow"><div class="${it.discussed ? 'done' : ''}">${esc(it.title)}</div>
+          <div class="small muted">${esc(it.byName)}${it.carried ? ` · doorgeschoven (${it.carried}×)` : ''}</div>${it.desc ? `<div class="small" style="white-space:pre-wrap">${esc(it.desc)}</div>` : ''}
+          <div class="formrow wrap" style="margin-top:6px"><div style="width:auto">${sel(KIND, it.kind, fld('agenda', it.id, 'kind') + ' style="width:auto"')}</div><input type="number" min="1" max="480" style="width:90px" placeholder="min" value="${it.duration ?? ''}" ${fld('agenda', it.id, 'duration', 'data-num="1"')} aria-label="Minuten"></div></div>
+          ${confirmBtn('dela' + it.id, 'verwijder', 'linkbtn small', { a: 'agendaDel', data: `data-id="${it.id}"` })}</div>`).join('')}
+        <div class="formrow wrap"><input type="text" id="ag_new" class="draft" style="flex:3;min-width:170px" placeholder="Agendapunt toevoegen" data-enter="admAgendaAdd" data-id="${m.id}"><div style="flex:1;min-width:120px">${sel(KIND, 'bespreken', 'id="ag_newkind" class="draft"')}</div><button class="btn" data-a="admAgendaAdd" data-id="${m.id}">Toevoegen</button></div></div>
+      <div class="card"><h3>Actiepunten uit deze vergadering</h3>${acs.length ? '' : '<div class="muted small">Nog geen actiepunten.</div>'}
+        ${acs.map((a) => `<div class="row sep">${avatar(mem(a.assignee), 28)}<div class="grow"><div class="${a.status === 'klaar' ? 'done' : ''}">${esc(a.title)}</div><div class="small muted">${esc(mem(a.assignee)?.name || 'niemand')} · ${STAT[a.status]}${a.deadline ? ' · deadline ' + fmtShort(a.deadline) : ''}${a.decision ? ' · besluit: ' + esc((byId(S.decisions, a.decision)?.text || '').slice(0, 40)) : ''}</div></div></div>`).join('')}
+        <label class="f">Nieuw actiepunt</label>${actionCreate(m.id, dec)}</div></div></div>`;
+  }
+  return `<div class="admingrid"><div class="card"><h3>Nieuwe vergadering plannen</h3><div class="muted small">De datum bepaal je zelf per overleg.</div>
+    <div class="formrow wrap"><input type="date" id="nm_date" class="draft" style="max-width:200px"><input type="text" id="nm_title" class="draft" value="Spelersraad overleg"><button class="btn" data-a="meetingCreate">Aanmaken</button></div></div>
+    ${sorted.length ? `<div class="card"><label class="f" style="margin-top:0">Vergadering</label><select data-c="selMeeting">${sorted.map((x) => `<option value="${x.id}" ${x.id === ui.selMeeting ? 'selected' : ''}>${fmtDate(x.meeting_date, { day: 'numeric', month: 'long', year: 'numeric' })} · ${esc(x.title)} · ${x.status}</option>`).join('')}</select></div>` : ''}${right}</div>`;
+}
+function admActions() {
+  const list = sortActions(S.actions.filter((a) => (ui.afilter === 'open' ? a.status !== 'klaar' : true)));
+  return `<div class="admingrid"><div class="card"><h3>Nieuw actiepunt</h3>${actionCreate('', null)}</div>
+    <div class="row wrap"><button class="chip ${ui.afilter === 'open' ? 'on' : ''}" aria-pressed="${ui.afilter === 'open'}" data-a="afilter" data-v="open">Openstaand</button><button class="chip ${ui.afilter === 'alles' ? 'on' : ''}" aria-pressed="${ui.afilter === 'alles'}" data-a="afilter" data-v="alles">Alles</button></div>
+    ${list.length ? '' : '<div class="card empty">Geen actiepunten.</div>'}
+    ${list.map((a) => `<div class="card"><div class="formrow wrap" style="margin-top:0"><input type="text" style="flex:3;min-width:200px" value="${esc(a.title)}" ${fld('actions', a.id, 'title')}><div style="flex:1;min-width:130px">${memberSelect(a.assignee, fld('actions', a.id, 'assignee'), 'Niemand')}</div><input type="date" style="flex:1;min-width:140px" value="${a.deadline || ''}" ${fld('actions', a.id, 'deadline')}></div>
+      <div class="formrow wrap"><div style="flex:1;min-width:110px">${sel(STAT, a.status, 'data-c="admStatus" data-id="' + a.id + '"')}</div><div style="flex:1;min-width:130px">${sel(Object.fromEntries(Object.entries(PRIO).map(([k, l]) => [k, 'Prioriteit: ' + l])), a.priority, fld('actions', a.id, 'priority'))}</div><div style="flex:1;min-width:130px">${sel(REC, a.recurrence, fld('actions', a.id, 'recurrence'))}</div>
+        ${S.decisions.length ? `<div style="flex:2;min-width:170px"><select ${fld('actions', a.id, 'decision')}><option value="">Geen besluit gekoppeld</option>${S.decisions.map((d) => `<option value="${d.id}" ${a.decision === d.id ? 'selected' : ''}>${esc(d.text.slice(0, 60))}</option>`).join('')}</select></div>` : ''}</div>
+      <label class="f">Samen met</label>${peoplePicker(peopleOf('action', a.id), a.assignee, `data-a="peopleToggle" data-t="action" data-id="${a.id}"`)}
+      <div class="row wrap" style="margin-top:10px">${isLate(a) ? pill('Te laat', 'late') : ''}${a.status === 'wacht' && a.waiting ? pill('Wacht op: ' + a.waiting, 'wacht') : ''}
+        <button class="linkbtn" data-a="toggle" data-k="x${a.id}">${ui.open.has('x' + a.id) ? 'Verberg stappen en berichten' : 'Stappen, updates en reacties (' + S.comments.filter((c) => c.t === 'action' && c.target === a.id).length + ')'}</button>
+        ${confirmBtn('dele' + a.id, 'Verwijderen', 'linkbtn red', { a: 'actionDel', data: `data-id="${a.id}"` })}</div>
+      ${ui.open.has('x' + a.id) ? actionCard(a, true) : ''}</div>`).join('')}</div>`;
+}
+function admActivities() {
+  const list = sortActivities(S.activities); const a = byId(S.activities, ui.selActivity) || null; let right = '';
+  if (a) {
+    const items = S.items.filter((i) => i.activity === a.id).sort((x, y) => x.sort - y.sort); const sched = sortSchedule(S.schedule.filter((r) => r.activity === a.id));
+    right = `<div class="admingrid two"><div class="admingrid"><div class="card"><div class="row wrap"><h3 class="grow">Gegevens</h3>${a.event ? pill('Clubagenda') : ''}${sel(ASTAT, a.status, fld('activities', a.id, 'status') + ' style="width:auto"')}</div>
+        <label class="f">Naam</label><input type="text" value="${esc(a.title)}" ${fld('activities', a.id, 'title')}>
+        <div class="formrow wrap"><div style="flex:1;min-width:150px"><label class="f">Datum</label><input type="date" value="${a.date}" ${fld('activities', a.id, 'date')}></div><div style="flex:1;min-width:110px"><label class="f">Aanvang</label><input type="text" value="${esc(a.time)}" placeholder="bijv. 19:30" ${fld('activities', a.id, 'time')}></div></div>
+        <label class="f">Locatie</label><input type="text" value="${esc(a.location)}" ${fld('activities', a.id, 'location')}>
+        <label class="f">Omschrijving</label><textarea ${fld('activities', a.id, 'desc')}>${esc(a.desc)}</textarea>
+        <div class="formrow">${confirmBtn('delv' + a.id, 'Verwijderen', 'btn danger', { a: 'activityDel', data: `data-id="${a.id}"` })}</div></div>
+        <div class="card"><h3>Reacties</h3>${thread('activity', a.id, false)}</div></div>
+      <div class="admingrid"><div class="card"><h3>Schema of tijdlijn</h3><div class="muted small">Zet er een tijd bij (bijv. 19:30), dan worden de onderdelen op tijd gesorteerd.</div>
+        ${sched.length ? '' : '<div class="muted small" style="margin-top:8px">Nog niets ingevuld.</div>'}
+        ${sched.map((r) => `<div class="formrow"><input type="text" style="width:90px" value="${esc(r.time)}" placeholder="Tijd" ${fld('schedule', r.id, 'time')}><input type="text" value="${esc(r.desc)}" ${fld('schedule', r.id, 'desc')}><button class="linkbtn small red" data-a="schedDel" data-id="${r.id}">weg</button></div>`).join('')}
+        <div class="formrow"><input type="text" id="sc_time" class="draft" style="width:90px" placeholder="Tijd"><input type="text" id="sc_desc" class="draft" placeholder="Wat gebeurt er?" data-enter="schedAdd" data-id="${a.id}"><button class="btn" data-a="schedAdd" data-id="${a.id}">Toevoegen</button></div></div>
+        <div class="card"><h3>Checklist en taakverdeling</h3><div class="muted small">Wijs een taak aan iemand toe, of vul een aantal personen in. Leden melden zich dan zelf aan met “Ik help mee” tot alle plekken vol zijn.</div>
+        ${items.length ? '' : '<div class="muted small" style="margin-top:8px">Nog geen taken.</div>'}
+        ${items.map((i) => { const vols = peopleOf('activity_item', i.id); const filled = (i.assignee ? 1 : 0) + vols.length; return `<div class="sep" style="padding:10px 0"><div class="check"><input type="checkbox" ${i.done ? 'checked' : ''} ${fld('items', i.id, 'done')} aria-label="Afvinken"><input type="text" class="${i.done ? 'done' : ''}" value="${esc(i.title)}" ${fld('items', i.id, 'title')}></div>
+          <div class="formrow wrap" style="margin-left:26px"><div style="flex:2;min-width:130px">${memberSelect(i.assignee, fld('items', i.id, 'assignee'), 'Nog niemand')}</div><input type="date" style="flex:2;min-width:140px" value="${i.deadline || ''}" ${fld('items', i.id, 'deadline')}><input type="number" min="1" max="50" style="flex:1;min-width:80px" value="${i.needed}" ${fld('items', i.id, 'needed', 'data-num="1"')} title="Aantal personen nodig" aria-label="Aantal personen nodig"><button class="linkbtn red" data-a="itemDel" data-id="${i.id}">${ui.cf === 'id' + i.id ? 'Zeker weten?' : 'verwijder'}</button></div>
+          <div style="margin-left:26px"><div class="small muted" style="margin:4px 0">Vrijwilligers (${filled} van ${i.needed} plekken):</div>${peoplePicker(vols, i.assignee, `data-a="peopleToggle" data-t="activity_item" data-id="${i.id}"`)}</div></div>`; }).join('')}
+        <label class="f">Nieuwe taak</label><input type="text" id="it_title" class="draft" placeholder="bijv. Bar bemannen">
+        <div class="formrow wrap"><div style="flex:2;min-width:130px">${memberSelect('', 'id="it_who" class="draft"', 'Nog niemand')}</div><input type="date" id="it_dl" class="draft" style="flex:2;min-width:140px"><input type="number" id="it_needed" class="draft" min="1" max="50" value="1" style="flex:1;min-width:80px" aria-label="Aantal personen nodig"></div>
+        <div class="small muted">Rechts is het aantal personen dat nodig is.</div><div class="formrow"><button class="btn" data-a="itemAdd" data-id="${a.id}">Taak toevoegen</button></div></div></div></div>`;
+  }
+  return `<div class="admingrid"><div class="card"><h3>Nieuwe activiteit</h3><div class="muted small">Bijvoorbeeld een clubavond of toernooi. Daarna vul je het schema in en maak je een checklist met taken.</div>
+    <div class="formrow wrap"><input type="text" id="nv_title" class="draft" style="flex:3;min-width:200px" placeholder="Naam van de activiteit"><input type="date" id="nv_date" class="draft" style="flex:1;min-width:150px"><button class="btn" data-a="activityCreate">Aanmaken</button></div>
+    <div style="margin-top:12px">${ui.events ? `<div class="row"><b class="grow">Evenementen in de clubagenda</b><button class="linkbtn" data-a="eventsToggle">sluiten</button></div><div class="muted small">Voorbeeld: zo overnemen uit de clubagenda. Er wordt daar niets aangepast.</div>${SAMPLE_EVENTS.map((e) => `<div class="row sep"><div class="grow"><div>${esc(e.title)}</div><div class="small muted">${esc(e.start)} · ${esc(e.location)}</div></div><button class="btn small" ${S.activities.some((x) => x.event === e.id) ? 'disabled' : ''} data-a="eventTake" data-id="${e.id}">${S.activities.some((x) => x.event === e.id) ? 'Al overgenomen' : 'Overnemen'}</button></div>`).join('')}` : '<button class="btn ghost" data-a="eventsToggle">Overnemen uit clubagenda</button>'}</div></div>
+    ${list.length ? `<div class="card"><label class="f" style="margin-top:0">Activiteit</label><select data-c="selActivity">${list.map((x) => `<option value="${x.id}" ${x.id === ui.selActivity ? 'selected' : ''}>${esc(x.title)} · ${x.date ? fmtDate(x.date, { day: 'numeric', month: 'long', year: 'numeric' }) : 'geen datum'} · ${ASTAT[x.status]}</option>`).join('')}</select></div>` : ''}${right}</div>`;
+}
+function reminderMsg(r) {
+  const nm = nextMeeting();
+  return `Hoi ${r.m.name}, een herinnering van de spelersraad. Je hebt nog ${r.open.length} openstaand${r.open.length === 1 ? ' punt' : 'e punten'}:\n${r.open.map((o) => `• ${o.title}${o.deadline ? ` (deadline ${fmtShort(o.deadline)}${o.late ? ', te laat' : ''})` : ''}`).join('\n')}\n\nWil je even een update plaatsen in de app?${nm ? ` Volgende vergadering: ${fmtDate(nm.meeting_date)}.` : ''}`;
+}
+function reminderRows() {
+  return activeMembers().map((m) => {
+    const open = [...openActionsFor(m.id).map((a) => ({ id: a.id, title: a.title, deadline: a.deadline, late: isLate(a) })), ...openTasksFor(m.id).map((t) => ({ id: t.id, title: `${t.title} (${byId(S.activities, t.activity)?.title || 'activiteit'})`, deadline: t.deadline, late: isTaskLate(t) }))];
+    return { m, open, late: open.filter((o) => o.late) };
+  });
+}
+function admReminders() {
+  return `<div class="admingrid"><div class="muted small">Hier zie je per persoon wat er nog openstaat. Kopieer het bericht of open het direct in WhatsApp en kies zelf de ontvanger.</div>
+    ${reminderRows().map((r) => `<div class="card"><div class="row">${avatar(r.m, 36)}<div class="grow"><b>${esc(r.m.name)}</b><div class="small muted">${r.open.length ? r.open.length + ' open' : 'Niets openstaand'}${r.late.length ? ` <span style="color:var(--red);font-weight:700">· ${r.late.length} te laat</span>` : ''}</div></div>
+      ${r.open.length ? `<button class="btn ghost small" data-a="copyMsg" data-id="${r.m.id}">Kopieer</button><a class="btn small" target="_blank" rel="noreferrer" href="https://wa.me/?text=${encodeURIComponent(reminderMsg(r))}">WhatsApp</a>` : ''}</div>
+      ${r.open.map((o) => `<div class="small" style="margin-top:6px">• ${esc(o.title)}${o.deadline ? ` <span class="${o.late ? '' : 'muted'}" ${o.late ? 'style="color:var(--red)"' : ''}>· deadline ${fmtShort(o.deadline)}</span>` : ''}</div>`).join('')}</div>`).join('')}
+    ${ui.showText ? `<div class="card"><b>Kopieer dit bericht</b><textarea readonly style="min-height:140px;margin-top:6px">${esc(ui.showText)}</textarea></div>` : ''}</div>`;
+}
+function seenInfo(ts) {
+  if (!ts) return { text: 'Nog nooit geweest', cls: 'late', days: Infinity };
+  const mins = Math.round((Date.now() - new Date(ts)) / 60000), days = Math.floor((Date.now() - new Date(ts)) / 864e5);
+  const rel = mins < 2 ? 'zojuist' : mins < 60 ? `${mins} min geleden` : days < 1 ? `${Math.round(mins / 60)} uur geleden` : days === 1 ? 'gisteren' : `${days} dagen geleden`;
+  return { text: `${rel} (${fmtTime(ts)})`, cls: days >= 7 ? 'late' : days >= 3 ? 'bezig' : 'klaar', days };
+}
+function admMembers() {
+  const act = activeMembers(); const stale = act.filter((m) => seenInfo(m.last_seen).days >= 7);
+  return `<div class="admingrid"><div class="card"><h3>Wie gebruikt de omgeving?</h3><div class="small muted">Een lid telt als gezien zodra hij de app opent. Groen is deze week, oranje 3 tot 7 dagen geleden, rood een week of langer. Tik in het voorbeeld op een gezicht om dit bij te werken.</div>
+    <div class="small" style="margin:8px 0"><b>${act.length - stale.length}</b> van ${act.length} leden zijn de afgelopen week geweest.</div>
+    ${[...act].sort((a, b) => (a.last_seen || '').localeCompare(b.last_seen || '')).map((m) => { const l = seenInfo(m.last_seen); return `<div class="row sep">${avatar(m, 28)}<span class="grow"><b>${esc(m.name)}</b>${m.visits ? `<span class="muted small" style="display:block">${m.visits}× geopend</span>` : ''}</span><span class="pill ${l.cls}">${esc(l.text)}</span></div>`; }).join('')}</div><div class="muted small">Zonder pincode kiest iedereen zichzelf in de app. Leden kunnen hun eigen foto aanpassen (tik op je foto bovenin). Een lid op niet-actief zetten verbergt hem in de lijst, zijn gegevens blijven bewaard.</div>
+    ${S.members.map((m) => `<div class="card" style="${m.active ? '' : 'opacity:.6'}"><div class="row wrap">${avatar(m, 44)}<input type="text" style="flex:1;min-width:120px" value="${esc(m.name)}" ${fld('members', m.id, 'name')}><input type="color" value="${esc(m.color)}" ${fld('members', m.id, 'color')} title="Kleur van de initiaal"></div>
+      <div class="row wrap" style="margin-top:10px"><label class="btn ghost small filebtn" style="position:relative">Foto kiezen<input type="file" accept="image/*" data-c="memberPhoto" data-id="${m.id}"></label>${m.photo ? `<button class="linkbtn" data-a="memberPhotoDel" data-id="${m.id}">Foto verwijderen</button>` : ''}<button class="btn ghost small" data-a="memberActive" data-id="${m.id}">${m.active ? 'Op niet-actief zetten' : 'Weer actief maken'}</button></div></div>`).join('')}
+    <div class="card"><h3>Lid toevoegen</h3><div class="formrow"><input type="text" id="mb_new" class="draft" placeholder="Naam" data-enter="memberAdd"><button class="btn" data-a="memberAdd">Toevoegen</button></div></div></div>`;
+}
+function admSettings() {
+  const s = S.settings;
+  return `<div class="admingrid two"><div class="admingrid"><div class="card"><h3>Clubnaam en logo</h3><label class="f">Naam bovenin de app</label><input type="text" value="${esc(s.club_name)}" maxlength="60" data-c="setting" data-k="club_name">
+      <label class="f">Logo</label><div class="row wrap">${s.logo ? `<img src="${esc(s.logo)}" alt="Logo" style="height:56px;border-radius:8px;background:var(--surface-2)">` : '<span class="muted small">Nog geen logo.</span>'}<label class="btn ghost small filebtn" style="position:relative">Logo kiezen<input type="file" accept="image/*" data-c="logoFile"></label>${s.logo ? '<button class="linkbtn" data-a="logoDel">Logo verwijderen</button>' : ''}</div></div>
+    <div class="card"><h3>Clubkleur</h3><div class="muted small">Bepaalt de kleur van de kop, knoppen en accenten voor iedereen. Probeer maar uit: de pagina past meteen aan.</div>
+      <div class="row wrap" style="margin-top:10px"><input type="color" value="${esc(s.brand_color)}" data-c="setting" data-k="brand_color" aria-label="Clubkleur"><span class="small muted">${esc(s.brand_color)}</span>${s.brand_color !== '#166534' ? '<button class="linkbtn" data-a="colorReset">Terug naar standaard</button>' : ''}</div></div></div>
+    <div class="card"><h3>Back-ups</h3><div class="muted small">Elke zondagnacht wordt automatisch een kopie van alle gegevens bewaard (de laatste 12). Hier kun je ook zelf een back-up maken en downloaden. In dit voorbeeld is dat alleen een weergave.</div>
+      <div class="formrow"><button class="btn" data-a="backup">Back-up nu maken</button></div>
+      ${ui.backups.map((b) => `<div class="row sep"><div class="grow small">${esc(b.name)}<div class="muted">${fmtSize(b.size)}</div></div><button class="btn ghost small" data-a="backupDl">Downloaden</button></div>`).join('')}</div></div>`;
+}
+function admLog() {
+  const q = ui.logq.toLowerCase(); const rows = S.log.filter((r) => (r.actor + ' ' + r.action + ' ' + r.details).toLowerCase().includes(q));
+  return `<div class="admingrid"><div class="muted small">Alles wat er in de omgeving wordt aangepast, door wie en wanneer. Alleen zichtbaar voor jou.</div>
+    <div class="formrow" style="margin-top:0"><input type="text" id="logq" aria-label="Zoek in het logboek" value="${esc(ui.logq)}" data-input="logq" placeholder="Zoek op naam of actie"></div>
+    <div class="card table-wrap"><table class="table"><thead><tr><th>Wanneer</th><th>Wie</th><th>Wat</th><th>Details</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="logtime">${fmtTime(r.at)}</td><td>${esc(r.actor)}</td><td><b>${esc(r.action)}</b></td><td>${esc(r.details)}</td></tr>`).join('')}</tbody></table>${rows.length ? '' : '<div class="empty">Niets gevonden.</div>'}</div></div>`;
+}
+function viewAdmin() {
+  const body = { vergadering: admMeetings, acties: admActions, activiteiten: admActivities, wist: viewWist, meldingen: admReminders, leden: admMembers, zoeken: viewSearch, instellingen: admSettings, logboek: admLog }[ui.atab]();
+  return `<div class="shell wide"><div class="topbar">${logoImg()}<div class="grow"><h1 class="title" style="margin:0">Beheer</h1><div class="sub">${esc(S.settings.club_name)}</div></div><button class="iconbtn" data-a="adminExit">Terug</button><button class="iconbtn" data-a="logout">Uitloggen</button></div>
+    <nav class="admintabs adminscroll" aria-label="Beheer">${ATABS.map(([k, l]) => `<button class="chip ${ui.atab === k ? 'on' : ''}" data-a="atab" data-v="${k}" ${ui.atab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
+    <div class="section" style="padding-bottom:40px">${body}</div></div>`;
+}
+
+/* ---------- Pop-ups ---------- */
+function modals() {
+  let h = '';
+  if (ui.pin) h += `<div class="overlay" data-a="pinClose"><form class="modal" id="pinform" role="dialog" aria-modal="true" aria-labelledby="t_pin"><h3 id="t_pin">Beheerder</h3><div class="muted small">Voer de pincode van de beheerder in. In dit voorbeeld is de pincode <b>${DEMO_PIN}</b>.</div>
+    <label class="f" for="pin_in">Pincode</label><input type="password" id="pin_in" inputmode="numeric" autocomplete="off" class="draft">${ui.pinErr ? `<div class="err">${esc(ui.pinErr)}</div>` : ''}
+    <div class="formrow" style="margin-top:14px"><button type="button" class="btn ghost" data-a="pinClose">Annuleren</button><button class="btn grow">Inloggen</button></div></form></div>`;
+  if (ui.welcome && ui.me && ui.me !== 'admin') {
+    const steps = [['Home', 'Je ziet direct wat er voor jou openstaat, de volgende vergadering en wat er nieuw is sinds je laatste bezoek.'], ['Acties', 'Zet je actiepunt op Open, Bezig, Wacht of Klaar en plaats updates, stappen en foto’s. Iedereen kan reageren, je ziet altijd wie wat schrijft.'], ['Activiteiten', 'Bekijk het schema en de taken. Zie je een taak waar nog plek is? Tik op “Ik help mee”.'], ['Agenda', 'Draag zelf een punt of rondvraag aan en geef door of je komt. Wat niet besproken wordt, schuift door.'], ['Wist u dat', 'Hier kan iedereen altijd een wist-u-dat plaatsen. Geef er een duimpje of lach aan.'], ['Zoeken', 'Met het vergrootglas bovenin zoek je in alles wat ooit is besproken.']];
+    h += `<div class="overlay" data-a="welcomeClose"><div class="modal" style="max-width:420px" role="dialog" aria-modal="true" aria-labelledby="t_wel"><h3 id="t_wel">Welkom ${esc(mem(ui.me).name)}!</h3><div class="muted small">Zo werkt de omgeving van ${esc(S.settings.club_name)}. Je hoeft nooit een wachtwoord in te voeren, tik gewoon op je eigen naam.</div>
+      <div style="margin-top:12px">${steps.map(([t, x]) => `<div class="sep"><b>${t}</b><div class="small">${x}</div></div>`).join('')}</div>
+      <div class="small muted" style="margin-top:10px">Tip: zet de pagina op je beginscherm, dan werkt hij als een app.</div><div class="formrow" style="margin-top:14px"><button class="btn grow" data-a="welcomeClose">Aan de slag</button></div></div></div>`;
+  }
+  if (ui.photoModal && ui.me && ui.me !== 'admin') {
+    const me = mem(ui.me);
+    h += `<div class="overlay" data-a="photoClose"><div class="modal" style="text-align:center" role="dialog" aria-modal="true" aria-labelledby="t_foto"><h3 id="t_foto">Jouw foto</h3><div style="margin:12px 0">${avatar(me, 96)}</div>
+      <label class="btn filebtn" style="position:relative">Foto kiezen of maken<input type="file" accept="image/*" data-c="myPhoto"></label>${me.photo ? '<div><button class="linkbtn" data-a="myPhotoDel">Foto verwijderen</button></div>' : ''}
+      <div class="formrow" style="margin-top:14px"><button class="btn ghost grow" data-a="photoClose">Sluiten</button></div></div></div>`;
+  }
+  return h;
+}
+
+/* ---------- Toegankelijkheid: labels en focus ---------- */
+// In React geef je elk veld een eigen label-prop. Hier vullen we ontbrekende labels na het tekenen aan.
+const FIELD_LABEL = { status: 'Status', kind: 'Soort punt', priority: 'Prioriteit', recurrence: 'Herhaling', decision: 'Besluit', assignee: 'Verantwoordelijke', deadline: 'Deadline', date: 'Datum', time: 'Aanvang', location: 'Locatie', title: 'Titel', needed: 'Aantal personen nodig', desc: 'Omschrijving', text: 'Tekst', notes: 'Notulen', name: 'Naam', color: 'Kleur', meeting_date: 'Datum', duration: 'Minuten', discussed: 'Besproken', done: 'Afgerond' };
+const ID_LABEL = { nm_date: 'Datum van de vergadering', nm_title: 'Titel van de vergadering', nv_date: 'Datum van de activiteit', na_who: 'Verantwoordelijke', na_dl: 'Deadline', na_prio: 'Prioriteit', na_rec: 'Herhaling', na_dec: 'Besluit', ag_kind: 'Soort punt', ag_newkind: 'Soort punt', it_who: 'Wie doet het', it_dl: 'Deadline', it_needed: 'Aantal personen nodig' };
+function autoLabel(root) {
+  root.querySelectorAll('input:not([type=file]):not([type=checkbox]),textarea,select').forEach((el) => {
+    if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || (el.id && root.querySelector(`label[for="${el.id}"]`)) || el.closest('label')) return;
+    let t = ID_LABEL[el.id] || FIELD_LABEL[el.dataset.f] || el.title || '';
+    if (!t) { const p = el.previousElementSibling; if (p && p.tagName === 'LABEL') t = p.textContent; }
+    if (!t) t = el.placeholder || '';
+    if (!t && el.dataset.c === 'selMeeting') t = 'Kies een vergadering';
+    if (!t && el.dataset.c === 'selActivity') t = 'Kies een activiteit';
+    if (!t && el.dataset.c === 'attAdmin') t = 'Aanwezigheid van ' + (mem(el.dataset.m)?.name || '');
+    if (!t && el.dataset.c === 'admStatus') t = 'Status';
+    if (!t && el.dataset.c === 'setting') t = el.dataset.k === 'club_name' ? 'Naam van de club' : 'Clubkleur';
+    if (!t && el.tagName === 'SELECT') t = el.options[0]?.text || '';
+    if (!t) { const h = el.closest('.card')?.querySelector('h3'); t = h ? h.textContent : ''; }
+    if (t) el.setAttribute('aria-label', t.trim());
+  });
+}
+let lastModal = '';
+function focusModal() {
+  const m = document.querySelector('#app .modal');
+  const key = m ? (m.getAttribute('aria-labelledby') || 'm') : '';
+  if (m && key !== lastModal) { const f = m.querySelector('input,button,textarea'); if (f) f.focus(); }
+  lastModal = key;
+}
+
+/* ---------- Tekenen ---------- */
+function render() {
+  const keep = {};
+  document.querySelectorAll('#app .draft[id]').forEach((el) => { keep[el.id] = el.value; });
+  const act = document.activeElement; const fid = act && act.id; const selS = act && act.selectionStart; const selE = act && act.selectionEnd;
+  const scroll = window.scrollY;
+  const app = document.getElementById('app');
+  let h;
+  if (ui.view === 'admin' && ui.admin) h = viewAdmin();
+  else if (!ui.me) h = viewLogin();
+  else h = viewMember();
+  app.innerHTML = h + modals();
+  for (const id in keep) { const el = document.getElementById(id); if (el && !wipe.has(id)) el.value = keep[id]; }
+  wipe.clear();
+  if (fid) { const el = document.getElementById(fid); if (el && el.focus) { el.focus(); try { el.setSelectionRange(selS, selE); } catch (e) {} } }
+  window.scrollTo(0, scroll);
+  document.getElementById('toastbox').innerHTML = ui.toast ? `<div class="toast">${esc(ui.toast)}</div>` : '';
+  autoLabel(app); focusModal();
+  document.getElementById('demo').innerHTML = `<span>Voorbeeld · verzonnen gegevens</span><button data-a="reset">Opnieuw beginnen</button>`;
+  document.documentElement.style.setProperty('--brand', S.settings.brand_color);
+}
+let toastT;
+function toast(t) {
+  ui.toast = t; const box = document.getElementById('toastbox'); if (box) box.innerHTML = `<div class="toast">${esc(t)}</div>`;
+  clearTimeout(toastT); toastT = setTimeout(() => { ui.toast = ''; if (box) box.innerHTML = ''; }, 3200);
+}
+const val = (id) => (document.getElementById(id)?.value || '').trim();
+const needs = (key) => { if (prevCf === key) return true; ui.cf = key; render(); return false; };
+
+/* ---------- Acties (zelfde regels als de server) ---------- */
+function setStatus(a, status, waiting, who) {
+  const old = a.status; a.status = status; a.waiting = status === 'wacht' ? waiting || '' : '';
+  log(who, 'Status gewijzigd', `${a.title}: ${old} → ${status}${a.waiting ? ' (' + a.waiting + ')' : ''}`);
+  if (status === 'klaar' && old !== 'klaar' && a.recurrence !== 'geen') {
+    const step = (d) => { const x = D(d); if (a.recurrence === 'wekelijks') x.setDate(x.getDate() + 7); else x.setMonth(x.getMonth() + 1); return ymd(x); };
+    let dl = step(a.deadline || todayS()); while (dl < todayS()) dl = step(dl);
+    const n = { ...a, id: 'ac' + uid(), deadline: dl, status: 'open', waiting: '', meeting: null, decision: null, created_at: new Date().toISOString() };
+    S.actions.push(n);
+    peopleOf('action', a.id).forEach((m) => S.people.push({ t: 'action', target: n.id, member: m }));
+    S.subtasks.filter((x) => x.action === a.id).forEach((x) => S.subtasks.push({ id: uid(), action: n.id, title: x.title, done: false }));
+    a.recurrence = 'geen';
+    log(who, 'Herhalend actiepunt aangemaakt', `${a.title} (nieuwe deadline ${dl})`);
+    toast('Volgende ronde van dit herhalende actiepunt is aangemaakt.');
+  }
+}
+function syncPeople(t, id, ids, exclude) {
+  const want = [...new Set(ids)].filter((x) => x && x !== exclude);
+  S.people = S.people.filter((p) => !(p.t === t && p.target === id && !want.includes(p.member)));
+  want.forEach((m) => { if (!S.people.some((p) => p.t === t && p.target === id && p.member === m)) S.people.push({ t, target: id, member: m }); });
+}
+const A = {
+  pick(d) { const pm = mem(d.id); pm.last_seen = new Date().toISOString(); pm.visits += 1; ui.me = d.id; ui.tab = 'home'; if (!ui.seen[d.id]) ui.seen[d.id] = ago(24 * 4); if (!ui.welcomed.has(d.id)) { ui.welcomed.add(d.id); ui.welcome = true; } },
+  switch() { ui.me = null; },
+  gear() { if (ui.admin) ui.view = 'admin'; else { ui.pin = true; ui.pinErr = ''; } },
+  pinClose(d, el, e) { if (e.target === el || el.tagName === 'BUTTON') ui.pin = false; else return 'skip'; },
+  logout() { ui.admin = false; ui.view = 'member'; },
+  adminExit() { ui.view = 'member'; },
+  go(d) { if (d.t === 'archief') { ui.tab = 'agenda'; ui.sub = 'archief'; } else { ui.tab = d.t; if (d.t === 'agenda') ui.sub = 'volgende'; } window.scrollTo(0, 0); },
+  sub(d) { ui.sub = d.v; },
+  atab(d) { ui.atab = d.v; },
+  toggle(d) { ui.open.has(d.k) ? ui.open.delete(d.k) : ui.open.add(d.k); },
+  welcomeOpen() { ui.welcome = true; },
+  welcomeClose(d, el, e) { if (e.target === el || el.tagName === 'BUTTON') ui.welcome = false; else return 'skip'; },
+  photoOpen() { ui.photoModal = true; },
+  photoClose(d, el, e) { if (e.target === el || el.tagName === 'BUTTON') ui.photoModal = false; else return 'skip'; },
+  myPhotoDel() { mem(ui.me).photo = null; log(actorName(), 'Profielfoto verwijderd'); ui.photoModal = false; },
+  markRead() { ui.seen[ui.me] = new Date().toISOString(); toast('Alles als gelezen gemarkeerd.'); },
+  react(d) {
+    const i = S.reactions.findIndex((r) => r.t === d.t && r.target === d.id && r.member === ui.me && r.emoji === d.e);
+    if (i >= 0) S.reactions.splice(i, 1); else { S.reactions.push({ id: uid(), t: d.t, target: d.id, member: ui.me, emoji: d.e }); log(actorName(), 'Emoji gegeven', d.e); }
+  },
+  status(d) {
+    const a = byId(S.actions, d.id);
+    if (d.s === 'wacht') { ui.waitEdit = a.id; if (a.status !== 'wacht') setStatus(a, 'wacht', '', actorName()); return; }
+    ui.waitEdit = null; if (a.status !== d.s) { setStatus(a, d.s, '', actorName()); toast('Status bijgewerkt: ' + STAT[d.s].toLowerCase() + '.'); }
+  },
+  waitSave(d) { const a = byId(S.actions, d.id); a.waiting = val('w_' + d.id); log(actorName(), 'Status gewijzigd', `${a.title}: wacht (${a.waiting})`); ui.waitEdit = null; wipe.add('w_' + d.id); },
+  subAdd(d) { const t = val('sub_' + d.id); if (!t) return; S.subtasks.push({ id: uid(), action: d.id, title: t, done: false }); log(actorName(), 'Stap toegevoegd', t); wipe.add('sub_' + d.id); },
+  subDel(d) { const s = byId(S.subtasks, d.id); S.subtasks = S.subtasks.filter((x) => x.id !== d.id); log(actorName(), 'Stap verwijderd', s?.title); },
+  comment(d) {
+    const key = `${d.t}_${d.id}`; const text = val('cb_' + key); const f = document.getElementById('cf_' + key)?.files?.[0];
+    if (!text && !f) { toast('Schrijf eerst iets of voeg een foto toe.'); return 'skip'; }
+    let kind = 'reactie';
+    if (d.t === 'action' && mineAction(byId(S.actions, d.id), ui.me)) kind = 'update';
+    const c = { id: 'c' + uid(), t: d.t, target: d.id, kind, author: ui.me === 'admin' ? null : ui.me, authorName: actorName(), body: text, created_at: new Date().toISOString() };
+    S.comments.push(c);
+    if (f) S.attachments.push({ id: uid(), t: 'comment', target: c.id, name: f.name, mime: f.type || 'image/jpeg', url: URL.createObjectURL(f), size: f.size });
+    log(actorName(), kind === 'update' ? 'Update geplaatst' : 'Reactie geplaatst', text.slice(0, 120)); wipe.add('cb_' + key); toast(kind === 'update' ? 'Update geplaatst.' : 'Reactie geplaatst.');
+  },
+  commentDel(d) { if (!needs('cd' + d.id)) return 'skip'; S.comments = S.comments.filter((c) => c.id !== d.id); S.attachments = S.attachments.filter((a) => !(a.t === 'comment' && a.target === d.id)); log(actorName(), 'Bericht verwijderd'); },
+  wistAdd() { const t = val('wist_new'); if (!t) return 'skip'; S.wist.push({ id: 'w' + uid(), body: t.replace(/^wist u dat[\s….]*/i, ''), author: ui.me === 'admin' ? null : ui.me, authorName: actorName(), created_at: new Date().toISOString() }); log(actorName(), 'Wist-u-dat geplaatst', t.slice(0, 100)); wipe.add('wist_new'); toast('Geplaatst.'); },
+  wistDel(d) { if (!needs('wd' + d.id)) return 'skip'; S.wist = S.wist.filter((w) => w.id !== d.id); log(actorName(), 'Wist-u-dat verwijderd'); },
+  addOpen() { ui.addOpen = true; }, addClose() { ui.addOpen = false; },
+  agendaAdd() {
+    const t = val('ag_title'); if (!t) { toast('Geef het agendapunt een titel.'); return 'skip'; }
+    const nm = nextMeeting();
+    S.agenda.push({ id: 'ag' + uid(), meeting: nm ? nm.id : null, title: t, kind: val('ag_kind') || 'bespreken', duration: null, discussed: false, carried: 0, by: ui.me, byName: actorName(), desc: val('ag_desc'), created_at: new Date().toISOString() });
+    log(actorName(), 'Agendapunt toegevoegd', t); ui.addOpen = false; toast('Op de agenda gezet.');
+  },
+  attend(d) { const r = S.attendance.find((x) => x.meeting === d.id && x.member === ui.me); if (r) r.status = d.s; else S.attendance.push({ meeting: d.id, member: ui.me, status: d.s }); log(actorName(), 'Aanwezigheid doorgegeven', ATT[d.s]); toast('Doorgegeven: ' + ATT[d.s].toLowerCase() + '.'); },
+  join(d) {
+    const it = byId(S.items, d.id); const vols = peopleOf('activity_item', it.id);
+    if (d.j === '1') { if ((it.assignee ? 1 : 0) + vols.length >= it.needed) { toast('Alle plekken voor deze taak zijn al ingevuld.'); return; } S.people.push({ t: 'activity_item', target: it.id, member: ui.me }); log(actorName(), 'Aangemeld voor taak', it.title); toast('Bedankt, je helpt mee.'); }
+    else { S.people = S.people.filter((p) => !(p.t === 'activity_item' && p.target === it.id && p.member === ui.me)); log(actorName(), 'Afgemeld voor taak', it.title); }
+  },
+  afScope(d) { ui.afScope = d.v; }, showDone() { ui.showDone = !ui.showDone; }, afilter(d) { ui.afilter = d.v; },
+  reset() { S = seed(); Object.assign(ui, { me: null, admin: false, view: 'member', tab: 'home', open: new Set(), welcomed: new Set(), seen: {}, selMeeting: 'mt2', selActivity: 'av1', np: [], naWho: '', waitEdit: null }); },
+  pinSubmit() { if (val('pin_in') === DEMO_PIN) { ui.admin = true; ui.view = 'admin'; ui.pin = false; log('Beheerder', 'Beheerder ingelogd'); } else ui.pinErr = 'Pincode klopt niet.'; },
+
+  /* beheer */
+  npToggle(d) { ui.np = ui.np.includes(d.m) ? ui.np.filter((x) => x !== d.m) : [...ui.np, d.m]; },
+  peopleToggle(d) {
+    const cur = peopleOf(d.t, d.id); const next = cur.includes(d.m) ? cur.filter((x) => x !== d.m) : [...cur, d.m];
+    const owner = d.t === 'action' ? byId(S.actions, d.id).assignee : byId(S.items, d.id).assignee; syncPeople(d.t, d.id, next, owner);
+    log('Beheerder', d.t === 'action' ? 'Betrokkenen gewijzigd' : 'Vrijwilligers gewijzigd', (d.t === 'action' ? byId(S.actions, d.id) : byId(S.items, d.id)).title);
+  },
+  actionCreate(d) {
+    const t = val('na_title'); const who = val('na_who'); if (!t || !who) { toast('Vul een titel in en kies een verantwoordelijke.'); return 'skip'; }
+    const nm = nextMeeting(); const a = { id: 'ac' + uid(), title: t, desc: '', assignee: who, meeting: d.m || nm?.id || null, decision: val('na_dec') || null, deadline: val('na_dl') || '', priority: val('na_prio') || 'normaal', recurrence: val('na_rec') || 'geen', status: 'open', waiting: '', created_at: new Date().toISOString() };
+    S.actions.push(a); syncPeople('action', a.id, ui.np, who); log('Beheerder', 'Actiepunt aangemaakt', `${t} → ${mem(who).name}`);
+    toast('Actiepunt toegevoegd.'); ui.np = []; ui.naWho = ''; ['na_title', 'na_who', 'na_dl', 'na_prio', 'na_rec', 'na_dec'].forEach((i) => wipe.add(i));
+  },
+  actionDel(d) { if (!needs('dele' + d.id)) return 'skip'; const a = byId(S.actions, d.id); S.actions = S.actions.filter((x) => x.id !== d.id); S.people = S.people.filter((p) => !(p.t === 'action' && p.target === d.id)); log('Beheerder', 'Actiepunt verwijderd', a?.title); },
+  meetingCreate() { const dt = val('nm_date'); if (!dt) { toast('Kies een datum.'); return 'skip'; } const m = { id: 'mt' + uid(), meeting_date: dt, title: val('nm_title') || 'Spelersraad overleg', status: 'gepland', notes: '', created_at: new Date().toISOString(), updated_at: new Date().toISOString() }; S.meetings.push(m); S.agenda.filter((a) => !a.meeting).forEach((a) => { a.meeting = m.id; }); ui.selMeeting = m.id; log('Beheerder', 'Vergadering aangemaakt', `${m.title} op ${dt}`); wipe.add('nm_date'); },
+  finish(d) {
+    if (!needs('fin' + d.id)) return 'skip';
+    const m = byId(S.meetings, d.id); m.status = 'afgerond'; m.updated_at = new Date().toISOString(); log('Beheerder', 'Vergadering afgerond', m.title);
+    const left = S.agenda.filter((a) => a.meeting === m.id && !a.discussed); const nm = nextMeeting();
+    left.forEach((a) => { a.meeting = nm && nm.id !== m.id ? nm.id : null; a.carried += 1; });
+    if (left.length) { log('Beheerder', 'Punten doorgeschoven', `${left.length} niet-besproken punt(en)`); toast(`${left.length} niet-besproken ${left.length === 1 ? 'punt' : 'punten'} doorgeschoven naar de volgende vergadering.`); }
+  },
+  reopen(d) { byId(S.meetings, d.id).status = 'gepland'; log('Beheerder', 'Vergadering heropend'); },
+  meetingDel(d) { if (!needs('delm' + d.id)) return 'skip'; S.meetings = S.meetings.filter((m) => m.id !== d.id); S.agenda = S.agenda.filter((a) => a.meeting !== d.id); S.decisions = S.decisions.filter((x) => x.meeting !== d.id); ui.selMeeting = S.meetings[0]?.id || ''; log('Beheerder', 'Vergadering verwijderd'); },
+  decAdd(d) { const t = val('dec_new'); if (!t) return 'skip'; S.decisions.push({ id: 'd' + uid(), meeting: d.id, text: t }); log('Beheerder', 'Besluit toegevoegd', t); wipe.add('dec_new'); },
+  decDel(d) { if (!needs('dd' + d.id)) return 'skip'; S.decisions = S.decisions.filter((x) => x.id !== d.id); S.actions.forEach((a) => { if (a.decision === d.id) a.decision = null; }); log('Beheerder', 'Besluit verwijderd'); },
+  admAgendaAdd(d) { const t = val('ag_new'); if (!t) return 'skip'; S.agenda.push({ id: 'ag' + uid(), meeting: d.id, title: t, kind: val('ag_newkind') || 'bespreken', duration: null, discussed: false, carried: 0, by: null, byName: 'Voorzitter', desc: '', created_at: new Date().toISOString() }); log('Beheerder', 'Agendapunt toegevoegd', t); wipe.add('ag_new'); },
+  agendaDel(d) { if (!needs('dela' + d.id)) return 'skip'; S.agenda = S.agenda.filter((a) => a.id !== d.id); log('Beheerder', 'Agendapunt verwijderd'); },
+  attDel(d) { if (!needs('ad' + d.id)) return 'skip'; S.attachments = S.attachments.filter((a) => a.id !== d.id); log('Beheerder', 'Bijlage verwijderd'); },
+  activityCreate() { const t = val('nv_title'); if (!t) { toast('Geef de activiteit een naam.'); return 'skip'; } const a = { id: 'av' + uid(), title: t, desc: '', date: val('nv_date'), time: '', location: '', status: 'gepland', event: null, created_at: new Date().toISOString() }; S.activities.push(a); ui.selActivity = a.id; log('Beheerder', 'Activiteit aangemaakt', t); ['nv_title', 'nv_date'].forEach((i) => wipe.add(i)); },
+  activityDel(d) { if (!needs('delv' + d.id)) return 'skip'; S.activities = S.activities.filter((a) => a.id !== d.id); S.items = S.items.filter((i) => i.activity !== d.id); S.schedule = S.schedule.filter((r) => r.activity !== d.id); ui.selActivity = S.activities[0]?.id || ''; log('Beheerder', 'Activiteit verwijderd'); },
+  eventsToggle() { ui.events = !ui.events; },
+  eventTake(d) { const e = SAMPLE_EVENTS.find((x) => x.id === d.id); const a = { id: 'av' + uid(), title: e.title, desc: '', date: plus(60), time: e.time, location: e.location, status: 'gepland', event: e.id, created_at: new Date().toISOString() }; S.activities.push(a); ui.selActivity = a.id; ui.events = false; log('Beheerder', 'Activiteit aangemaakt', e.title + ' (uit clubagenda)'); },
+  schedAdd(d) { const t = val('sc_desc'); if (!t) return 'skip'; S.schedule.push({ id: uid(), activity: d.id, time: val('sc_time'), desc: t, sort: S.schedule.length + 1 }); log('Beheerder', 'Schema-onderdeel toegevoegd', t); ['sc_time', 'sc_desc'].forEach((i) => wipe.add(i)); },
+  schedDel(d) { S.schedule = S.schedule.filter((r) => r.id !== d.id); },
+  itemAdd(d) { const t = val('it_title'); if (!t) return 'skip'; S.items.push({ id: 'it' + uid(), activity: d.id, title: t, assignee: val('it_who') || null, deadline: val('it_dl'), needed: Math.max(1, Number(val('it_needed')) || 1), done: false, sort: S.items.length + 1, created_at: new Date().toISOString() }); log('Beheerder', 'Taak toegevoegd', t); ['it_title', 'it_who', 'it_dl', 'it_needed'].forEach((i) => wipe.add(i)); },
+  itemDel(d) { if (!needs('id' + d.id)) return 'skip'; S.items = S.items.filter((i) => i.id !== d.id); S.people = S.people.filter((p) => !(p.t === 'activity_item' && p.target === d.id)); },
+  memberAdd() { const n = val('mb_new'); if (!n) return 'skip'; const cols = ['#166534', '#1d4ed8', '#b45309', '#7e22ce', '#be123c', '#0f766e', '#c2410c', '#475569']; S.members.push({ id: 'm' + uid(), name: n, color: cols[S.members.length % 8], active: true, photo: null, last_seen: null, visits: 0 }); log('Beheerder', 'Lid toegevoegd', n); wipe.add('mb_new'); },
+  memberActive(d) { const m = mem(d.id); m.active = !m.active; log('Beheerder', 'Lid gewijzigd', m.name + ': active'); },
+  memberPhotoDel(d) { mem(d.id).photo = null; },
+  copyMsg(d) {
+    const r = reminderRows().find((x) => x.m.id === d.id); const msg = reminderMsg(r);
+    try { navigator.clipboard.writeText(msg).then(() => toast('Bericht gekopieerd.'), () => { ui.showText = msg; render(); }); } catch (e) { ui.showText = msg; }
+  },
+  logoDel() { S.settings.logo = null; log('Beheerder', 'Instelling gewijzigd', 'logo verwijderd'); },
+  colorReset() { S.settings.brand_color = '#166534'; },
+  backup() { const n = new Date(); ui.backups.unshift({ name: `backup-${ymd(n)}-${pad(n.getHours())}-${pad(n.getMinutes())}.json`, size: 48900 }); log('Beheerder', 'Back-up gemaakt'); toast('Back-up gemaakt (voorbeeld).'); },
+  backupDl() { toast('In het voorbeeld is downloaden uitgeschakeld.'); },
+};
+
+/* Wijzigingen via select, checkbox, datum, bestand */
+const C = {
+  subToggle(d, el) { const s = byId(S.subtasks, d.id); s.done = el.checked; log(actorName(), s.done ? 'Stap afgevinkt' : 'Stap heropend', s.title); },
+  taskToggle(d, el) { const it = byId(S.items, d.id); if (!(ui.me === 'admin' || mineTask(it, ui.me))) { toast('Je kunt alleen je eigen taken afvinken.'); return; } it.done = el.checked; log(actorName(), it.done ? 'Taak afgevinkt' : 'Taak heropend', it.title); },
+  naWho(d, el) { ui.naWho = el.value; ui.np = ui.np.filter((x) => x !== el.value); },
+  selMeeting(d, el) { ui.selMeeting = el.value; }, selActivity(d, el) { ui.selActivity = el.value; },
+  attAdmin(d, el) { const i = S.attendance.findIndex((x) => x.meeting === d.id && x.member === d.m); if (!el.value) { if (i >= 0) S.attendance.splice(i, 1); } else if (i >= 0) S.attendance[i].status = el.value; else S.attendance.push({ meeting: d.id, member: d.m, status: el.value }); log('Beheerder', 'Aanwezigheid doorgegeven', `${mem(d.m).name}: ${el.value || 'gewist'}`); },
+  admStatus(d, el) { const a = byId(S.actions, d.id); if (el.value === 'wacht') { ui.waitEdit = a.id; ui.open.add('x' + a.id); } setStatus(a, el.value, a.waiting, 'Beheerder'); },
+  field(d, el) {
+    const it = byId(S[d.coll], d.id); if (!it) return;
+    let v = el.type === 'checkbox' ? el.checked : el.value;
+    if (d.num) v = v === '' ? null : Number(v); else if (['assignee', 'decision'].includes(d.f) && v === '') v = null;
+    if ((d.f === 'title' || d.f === 'name') && !String(v).trim()) { toast('Dit veld mag niet leeg zijn.'); return; }
+    if (it[d.f] === v) return;
+    it[d.f] = v;
+    if (d.coll === 'actions' && d.f === 'assignee') S.people = S.people.filter((p) => !(p.t === 'action' && p.target === it.id && p.member === v));
+    if (d.coll === 'items' && d.f === 'assignee') S.people = S.people.filter((p) => !(p.t === 'activity_item' && p.target === it.id && p.member === v));
+    log('Beheerder', 'Gewijzigd', `${d.coll}: ${it.title || it.name || it.text || ''} (${d.f})`);
+  },
+  setting(d, el) { S.settings[d.k] = el.value; log('Beheerder', 'Instelling gewijzigd', `${d.k}: ${el.value}`); },
+  meetingFile(d, el) { const f = el.files[0]; if (!f) return; S.attachments.push({ id: uid(), t: 'meeting', target: d.id, name: f.name, mime: f.type || 'application/pdf', url: URL.createObjectURL(f), size: f.size }); log('Beheerder', 'Bijlage toegevoegd', f.name); },
+  memberPhoto(d, el) { const f = el.files[0]; if (f) mem(d.id).photo = URL.createObjectURL(f); },
+  myPhoto(d, el) { const f = el.files[0]; if (f) { mem(ui.me).photo = URL.createObjectURL(f); log(actorName(), 'Profielfoto gewijzigd'); ui.photoModal = false; } },
+  logoFile(d, el) { const f = el.files[0]; if (f) { S.settings.logo = URL.createObjectURL(f); log('Beheerder', 'Instelling gewijzigd', 'nieuw logo'); } },
+};
+C.admStatus.quiet = true;
+
+/* ---------- Gebeurtenissen ---------- */
+const app = document.getElementById('app');
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const name = el.dataset.a; const fn = A[name]; if (!fn) return;
+  if (el.tagName === 'A') return;
+  prevCf = ui.cf; ui.cf = null;
+  const r = fn(el.dataset, el, e);
+  if (r === 'skip') return;
+  render();
+});
+document.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-c]'); if (!el) return;
+  const fn = C[el.dataset.c]; if (!fn) return;
+  prevCf = ui.cf; ui.cf = null;
+  fn(el.dataset, el); render();
+});
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-input]'); if (!el) return;
+  if (el.dataset.input === 'wistcount') { const c = document.getElementById('wist_count'); if (c) c.textContent = el.value.length + '/500'; return; }
+  if (el.dataset.input === 'search') ui.search = el.value; else if (el.dataset.input === 'logq') ui.logq = el.value;
+  render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (ui.pin || ui.welcome || ui.photoModal)) { ui.pin = ui.welcome = ui.photoModal = false; render(); return; }
+  if (e.key !== 'Enter') return;
+  const el = e.target.closest('[data-enter]'); if (!el || el.tagName === 'TEXTAREA') return;
+  e.preventDefault(); const fn = A[el.dataset.enter]; if (!fn) return; fn(el.dataset, el, e); render();
+});
+document.addEventListener('submit', (e) => {
+  if (e.target.id === 'pinform') { e.preventDefault(); A.pinSubmit(); render(); }
+});
+render();
+})();
+</script>
