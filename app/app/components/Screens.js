@@ -7,7 +7,6 @@ import {
   ActionCard,
   ActivityCard,
   AgendaCard,
-  AttendanceBar,
   Attachments,
   CalendarButton,
   ConfirmButton,
@@ -108,39 +107,25 @@ export function ActivityArt({ activity, tall = false }) {
 /* =================== Start en pincode =================== */
 
 export function StartScreen({ clubName, logoSrc, members, last, onPick, onAdmin }) {
-  const [step, setStep] = useState('start');
-  if (step === 'faces') {
-    return (
-      <div className="shell">
-        <main className="facescreen">
-          <DetailHeader title="Wie ben jij?" onBack={() => setStep('start')} />
-          <p className="muted" style={{ margin: '0 16px 18px' }}>Tik op je eigen gezicht. Een wachtwoord is niet nodig.</p>
-          <div className="faces" style={{ padding: '0 16px' }}>
-            {members.map((m) => (
-              <button key={m.id} className={`face ${m.id === last ? 'last' : ''}`} onClick={() => onPick(m.id)}>
-                <Avatar m={m} size={64} />
-                {m.name}
-                {m.id === last && <span className="lastnote">Vorige keer</span>}
-              </button>
-            ))}
-          </div>
-        </main>
-      </div>
-    );
-  }
+  // Het beginscherm toont meteen alle leden: tik op je gezicht en je bent binnen.
   return (
     <div className="shell">
-      <main className="startscreen">
+      <main className="startscreen faces-first">
         <div className="wave-top" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="startlogo" src={logoSrc} alt={`Logo ${clubName}`} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         <h1>Welkom bij de Spelersraad</h1>
-        <p>Blijf op de hoogte, zie je taken en doe mee!</p>
-        <div className="stack startbtns">
-          <button className="btn cta" onClick={() => setStep('faces')}>Ik ben lid</button>
-          <button className="btn ghost" onClick={onAdmin}><Icon name="lock" />Voorzitter</button>
+        <p>Tik op je eigen gezicht. Een wachtwoord is niet nodig.</p>
+        <div className="faces">
+          {members.map((m) => (
+            <button key={m.id} className={`face ${m.id === last ? 'last' : ''}`} onClick={() => onPick(m.id)}>
+              <Avatar m={m} size={64} />
+              {m.name}
+              {m.id === last && <span className="lastnote">Vorige keer</span>}
+            </button>
+          ))}
         </div>
-        <div className="wave-bottom" aria-hidden="true" />
+        <button className="btn ghost adminstart" onClick={onAdmin}><Icon name="lock" />Voorzitter</button>
       </main>
     </div>
   );
@@ -222,12 +207,9 @@ export function useAlerts(data, me, newItems) {
     const tasks = openTasksFor(data, me);
     const late = acts.filter(isLate).length + tasks.filter(isTaskLate).length;
     const soon = acts.filter((a) => isSoon(a.deadline)).length + tasks.filter((t) => isSoon(t.deadline)).length;
-    const nm = nextMeeting(data.meetings);
-    const ask = !!nm && daysUntil(nm.meeting_date) >= 0 && daysUntil(nm.meeting_date) <= 7 && !data.attendance.some((r) => r.meeting_id === nm.id && r.member_id === me);
     const urgent = [];
     if (late) urgent.push({ key: 'late', icon: 'clock', cls: 'late', text: `${late} ${late === 1 ? 'punt is' : 'punten zijn'} te laat`, go: 'acties' });
     if (soon) urgent.push({ key: 'soon', icon: 'clock', cls: 'soon', text: `${soon} ${soon === 1 ? 'punt moet' : 'punten moeten'} binnen twee dagen af`, go: 'acties' });
-    if (ask) urgent.push({ key: 'ask', icon: 'megaphone', cls: '', text: `De vergadering is ${countdownLabel(nm.meeting_date)}. Laat even weten of je komt.`, go: 'home' });
     return { urgent, count: urgent.length + newItems.length };
   }, [data, me, newItems]);
 }
@@ -268,7 +250,7 @@ export function NotificationsSheet({ alerts, newItems, onGo, onRead, onClose }) 
 
 export function HomeScreen({ data, me, meMember, act, nav, alertCount, onBell }) {
   const nm = nextMeeting(data.meetings);
-  const mine = data.attendance.find((r) => nm && r.meeting_id === nm.id && r.member_id === me)?.status;
+  const agendaCount = nm ? data.agenda.filter((a) => a.meeting_id === nm.id).length : 0;
   const acts = sortActions(openActionsFor(data, me));
   const tasks = openTasksFor(data, me);
   const rows = [
@@ -278,7 +260,6 @@ export function HomeScreen({ data, me, meMember, act, nav, alertCount, onBell })
   const wist = data.wist[0];
   const time = nm && /(\d{1,2}[:.]\d{2})/.exec(nm.title)?.[1];
   const title = nm ? nm.title.replace(/\s*\(\d{1,2}[:.]\d{2}\)\s*/, '').trim() : '';
-  const comingLabel = { komt: 'Je komt', misschien: 'Misschien', komt_niet: 'Je kunt niet' };
 
   return (
     <>
@@ -298,7 +279,7 @@ export function HomeScreen({ data, me, meMember, act, nav, alertCount, onBell })
 
       <div className="section homegrid">
         <div>
-          {/* Volgende vergadering met "Kom je?" */}
+          {/* Volgende vergadering (aanwezigheid gaat via de groepsapp) */}
           <section className="meetcard" aria-labelledby="h_meet">
             <button className="meetlink" onClick={() => nm && nav.open('vergadering', nm.id)} disabled={!nm}>
               <span className="meeticon"><Icon name="agenda" /></span>
@@ -317,22 +298,9 @@ export function HomeScreen({ data, me, meMember, act, nav, alertCount, onBell })
             </button>
             {nm && (
               <div className="attendrow">
-                <span className="attendq">Kom je?</span>
-                <button
-                  className={`btn cta block ${mine === 'komt' ? 'chosen' : ''}`}
-                  aria-pressed={mine === 'komt'}
-                  onClick={() => act('attendance_set', { actorId: me, meetingId: nm.id, status: 'komt' })}
-                >
-                  <Icon name="check" />{mine === 'komt' ? 'Je komt' : 'Ik kom'}
+                <button className="btn cta block" onClick={() => nav.open('vergadering', nm.id)}>
+                  <Icon name="agenda" />Bekijk de agenda{agendaCount > 0 && ` (${agendaCount})`}
                 </button>
-                <div className="attendalt">
-                  {['misschien', 'komt_niet'].map((k) => (
-                    <button key={k} className={mine === k ? 'on' : ''} aria-pressed={mine === k} onClick={() => act('attendance_set', { actorId: me, meetingId: nm.id, status: k })}>
-                      {mine === k && <Icon name="check" />}{k === 'misschien' ? 'Misschien' : 'Ik kan niet'}
-                    </button>
-                  ))}
-                </div>
-                {mine && mine !== 'komt' && <span className="sr-only" role="status">Doorgegeven: {comingLabel[mine]}</span>}
               </div>
             )}
           </section>
@@ -487,8 +455,15 @@ export function ActionDetail({ data, me, act, id, onBack }) {
 /* =================== Activiteiten =================== */
 
 export function ActivitiesScreen({ data, nav }) {
-  const upcoming = sortActivities(data.activities.filter((a) => a.status !== 'afgerond'));
-  const done = sortActivities(data.activities.filter((a) => a.status === 'afgerond')).reverse();
+  // Op datum: komende activiteiten van vroeg naar laat, geweest van recent naar oud; zonder datum steeds onderaan.
+  const byDate = (dir) => (x, y) => {
+    if (!x.activity_date && !y.activity_date) return x.title.localeCompare(y.title);
+    if (!x.activity_date) return 1;
+    if (!y.activity_date) return -1;
+    return dir * x.activity_date.localeCompare(y.activity_date);
+  };
+  const upcoming = data.activities.filter((a) => a.status !== 'afgerond').sort(byDate(1));
+  const done = data.activities.filter((a) => a.status === 'afgerond').sort(byDate(-1));
   return (
     <>
       <TabHeader title="Activiteiten">
@@ -512,22 +487,42 @@ export function ActivitiesScreen({ data, nav }) {
   );
 }
 
+// Compacte regel: links groot de datum, in het midden titel en details, rechts een klein beeldje.
 function ActivityTile({ a, data, onOpen }) {
   const items = data.activity_items.filter((i) => i.activity_id === a.id);
+  const d = a.activity_date ? new Date(a.activity_date + 'T12:00:00') : null;
+  const past = a.status === 'afgerond';
   return (
-    <button className="acttile" onClick={onOpen}>
-      <ActivityArt activity={a} />
-      <span className="tilebody">
-        <span className="grow">
-          <span className="tiletitle">{a.title}</span>
-          <span className="tilesub">
-            {a.activity_date ? <span className="cap">{fmtDate(a.activity_date)}</span> : 'Datum volgt'}
-            {a.status === 'idee' && ' · idee'}
-            {items.length > 0 && ` · ${items.filter((i) => i.done).length}/${items.length} taken`}
-          </span>
-        </span>
-        <Icon name="chevron" className="chev" />
+    <button className={`card acttile2 ${past ? 'past' : ''}`} onClick={onOpen}>
+      <span className="datebadge" aria-hidden="true">
+        {d ? (
+          <>
+            <span className="dbday">{d.getDate()}</span>
+            <span className="dbmon">{d.toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '')}</span>
+          </>
+        ) : (
+          <span className="dbmon">Datum<br />volgt</span>
+        )}
       </span>
+      <span className="grow">
+        <span className="tiletitle">{a.title}</span>
+        <span className="tilesub">
+          {d ? (
+            <span className="cap">
+              {d.getFullYear() !== new Date().getFullYear()
+                ? fmtDate(a.activity_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                : fmtDate(a.activity_date, { weekday: 'long' })}
+            </span>
+          ) : 'Datum nog niet bekend'}
+          {a.start_time && ` · ${a.start_time}`}
+        </span>
+        <span className="tilesub">
+          {a.status === 'idee' ? 'Idee' : past ? 'Afgerond' : a.activity_date ? countdownLabel(a.activity_date) : 'Gepland'}
+          {a.location && ` · ${a.location}`}
+          {items.length > 0 && ` · ${items.filter((i) => i.done).length}/${items.length} taken`}
+        </span>
+      </span>
+      <span className="thumb"><ActivityArt activity={a} /></span>
     </button>
   );
 }
@@ -792,7 +787,6 @@ export function MeetingDetail({ data, me, act, id, clubName, onBack }) {
           <div className="small muted">{countdownLabel(m.meeting_date)}{total > 0 && ` · agenda ca. ${total} min`}{!planned && ' · afgerond'}</div>
           {planned && <div style={{ marginTop: 12 }}><CalendarButton meeting={m} clubName={clubName} /></div>}
         </div>
-        {planned && <AttendanceBar meeting={m} data={data} me={me} act={act} />}
 
         {!planned && decisions.length > 0 && (
           <div className="card">

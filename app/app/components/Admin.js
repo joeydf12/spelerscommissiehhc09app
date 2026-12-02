@@ -91,10 +91,6 @@ function inviteText(m) {
   return `Hoi ${m.name}! De spelersraad werkt nu met een eigen site: ${siteUrl()}\nTik op je eigen gezicht, dan zie je direct wat er voor jou openstaat. Inloggen of een wachtwoord is niet nodig.`;
 }
 
-// Bericht aan wie nog niet heeft doorgegeven of die komt.
-function attendText(names, nm) {
-  return `Hoi ${joinNames(names)}! Komen jullie ${fmtDate(nm.meeting_date)} naar de spelersraad? Geef het even door met één tik: ${siteUrl()}`;
-}
 
 // Laatste regels uit het logboek als "Recente activiteit" (zonder het inloggen van de beheerder zelf).
 function ago(ts) {
@@ -137,10 +133,7 @@ function RecentActivity() {
 function Overview({ data, onGo }) {
   const active = data.members.filter((m) => m.active);
   const nm = nextMeeting(data.meetings);
-  const rows = nm ? data.attendance.filter((r) => r.meeting_id === nm.id) : [];
-  const status = (m) => rows.find((r) => r.member_id === m.id)?.status;
-  const notAnswered = nm ? active.filter((m) => !status(m)) : [];
-  const coming = active.filter((m) => status(m) === 'komt');
+  const agendaCount = nm ? data.agenda.filter((a) => a.meeting_id === nm.id).length : 0;
   const late = [
     ...data.actions.filter(isLate).map((a) => ({ id: a.id, title: a.title, who: a.assignee_id, d: a.deadline })),
     ...data.activity_items.filter(isTaskLate).map((t) => ({ id: t.id, title: t.title, who: t.assignee_id, d: t.deadline })),
@@ -159,7 +152,7 @@ function Overview({ data, onGo }) {
         <button className="card statcard" onClick={() => onGo('meldingen')}><div className="stat" style={late.length ? { color: 'var(--red)' } : null}>{late.length}</div><div className="small muted">Te laat</div></button>
       </div>
       <div className="small muted" style={{ marginTop: -4 }}>
-        {nm ? <>Volgende vergadering {countdownLabel(nm.meeting_date)} · {coming.length} van {active.length} komen</> : 'Er is nog geen vergadering gepland.'}
+        {nm ? <>Volgende vergadering {countdownLabel(nm.meeting_date)}</> : 'Er is nog geen vergadering gepland.'}
         {noTask.length > 0 && ` · ${noTask.length} zonder taak`}
       </div>
 
@@ -176,16 +169,10 @@ function Overview({ data, onGo }) {
           ) : (
             <>
               <div className="small"><span className="cap">{fmtDate(nm.meeting_date)}</span> · {countdownLabel(nm.meeting_date)}</div>
-              {notAnswered.length === 0 ? (
-                <div className="small" style={{ marginTop: 8 }}><b>Iedereen heeft gereageerd.</b></div>
-              ) : (
-                <>
-                  <div className="small" style={{ margin: '8px 0' }}>
-                    <b>Nog niet doorgegeven:</b> {joinNames(notAnswered.map((m) => m.name))}
-                  </div>
-                  <ShareRow text={attendText(notAnswered.map((m) => m.name), nm)} waLabel="Vraag het in WhatsApp" />
-                </>
-              )}
+              <div className="small" style={{ margin: '8px 0' }}>
+                {agendaCount === 0 ? 'Er staan nog geen agendapunten op.' : `${agendaCount} ${agendaCount === 1 ? 'agendapunt' : 'agendapunten'} op de agenda.`}
+              </div>
+              <button className="btn ghost small" onClick={() => onGo('vergadering')}>Naar de vergadering</button>
             </>
           )}
         </div>
@@ -521,7 +508,7 @@ function MeetingEditor({ meeting, data, act, onDeleted }) {
 
         <div className="card">
           <h3>Aanwezigheid</h3>
-          <div className="muted small">Leden geven dit zelf door in hun profiel. Jij kunt het hier ook aanpassen.</div>
+          <div className="muted small">Aanmelden gaat via de groepsapp. Vul hier eventueel in wie er was, dan staat het bij de notulen in het archief.</div>
           {members.map((m) => {
             const row = data.attendance.find((r) => r.meeting_id === meeting.id && r.member_id === m.id);
             return (
@@ -533,7 +520,7 @@ function MeetingEditor({ meeting, data, act, onDeleted }) {
                   value={row?.status || ''}
                   onChange={(e) => act('attendance_set', { actorId: 'admin', meetingId: meeting.id, memberId: m.id, status: e.target.value || 'geen' })}
                 >
-                  <option value="">Nog niet doorgegeven</option>
+                  <option value="">Onbekend</option>
                   {Object.entries(ATTEND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
               </div>
@@ -1135,13 +1122,10 @@ function Reminders({ data, act }) {
 
   const noTasks = rows.filter((r) => r.open.length === 0);
   const withOpen = rows.filter((r) => r.open.length > 0);
-  const notAnswered = nm
-    ? data.members.filter((m) => m.active && !data.attendance.some((r) => r.meeting_id === nm.id && r.member_id === m.id))
-    : [];
   const groupMsg =
     `Hoi allemaal! Check even je punten op de spelersraad-site: ${url}\n` +
     `Tik op je eigen gezicht, dan zie je direct wat voor jou openstaat.` +
-    (nm ? `\nVolgende vergadering: ${fmtDate(nm.meeting_date)}. Laat ook even weten of je er bent.` : '');
+    (nm ? `\nVolgende vergadering: ${fmtDate(nm.meeting_date)}. Laat hier in de groep even weten of je er bent.` : '');
 
   async function giveFirstTask(m) {
     const d = new Date();
@@ -1181,13 +1165,6 @@ function Reminders({ data, act }) {
           </>
         )}
       </div>
-      {nm && notAnswered.length > 0 && (
-        <div className="card">
-          <h3>Nog niet doorgegeven of ze komen</h3>
-          <div className="small" style={{ margin: '0 0 8px' }}>{joinNames(notAnswered.map((m) => m.name))}</div>
-          <ShareRow text={attendText(notAnswered.map((m) => m.name), nm)} waLabel="Vraag het in WhatsApp" primary={false} />
-        </div>
-      )}
       <h2 className="admin-h2">Per persoon</h2>
       <div className="muted small" style={{ marginTop: -8 }}>
         Wie iets te laat heeft, staat bovenaan. Open het bericht in WhatsApp en kies zelf de ontvanger.

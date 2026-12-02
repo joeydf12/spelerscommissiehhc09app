@@ -739,7 +739,7 @@ export function WelcomeModal({ name, clubName, onClose }) {
     ['🏠', 'Home', 'Je ziet direct wat er voor jou openstaat, de volgende vergadering en wat er nieuw is sinds je laatste bezoek.'],
     ['✅', 'Acties', 'Zet je actiepunt op Open, Bezig, Wacht of Klaar en plaats updates, stappen en foto’s. Iedereen kan reageren, je ziet altijd wie wat schrijft.'],
     ['🎉', 'Activiteiten', 'Bekijk het schema en de taken. Zie je een taak waar nog plek is? Tik op “Ik help mee”.'],
-    ['📋', 'Agenda', 'Draag zelf een punt of rondvraag aan en geef door of je komt. Wat niet besproken wordt, schuift door.'],
+    ['📋', 'Agenda', 'Bekijk wanneer de vergaderingen en activiteiten zijn, en draag zelf een punt of rondvraag aan. Wat niet besproken wordt, schuift door.'],
     ['👀', 'Wist u dat', 'Hier kan iedereen altijd een wist-u-dat plaatsen. Geef er een duimpje of lach aan.'],
     ['🔍', 'Zoeken', 'Met het vergrootglas bovenin zoek je in alles wat ooit is besproken.'],
     ['👤', 'Jouw foto', 'Tik bovenin op je eigen foto om hem te veranderen, deze uitleg terug te zien of een ander gezicht te kiezen.'],
@@ -755,7 +755,7 @@ export function WelcomeModal({ name, clubName, onClose }) {
         </p>
         <ul className="checklist">
           <li><Icon name="checkCircle" />Zie direct wat er voor jou openstaat</li>
-          <li><Icon name="checkCircle" />Geef met één tik door of je komt</li>
+          <li><Icon name="checkCircle" />Bekijk de volgende vergadering en de agenda</li>
           <li><Icon name="checkCircle" />Draag zelf punten aan voor de agenda</li>
         </ul>
         <details className="more">

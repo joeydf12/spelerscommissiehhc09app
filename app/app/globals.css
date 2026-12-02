@@ -770,3 +770,36 @@ button.wistcard, button.actrow, button.eventrow { display: flex; }
 .calendar { padding: 10px 4px; }
 .calgrid { gap: 0; }
 .day { max-width: 48px; }
+
+/* ===== Ronde 4: beginscherm met leden, echt logo, compacte activiteiten ===== */
+.startscreen.faces-first { justify-content: flex-start; padding: 28px 16px 40px; }
+.startscreen.faces-first .startlogo { width: 120px; height: 120px; border-radius: 50%; object-fit: contain; background: #fff; padding: 4px; margin-top: 46px; box-shadow: 0 10px 30px rgba(15, 23, 42, .2); }
+.startscreen.faces-first h1 { font-size: 26px; margin: 16px 0 6px; max-width: none; }
+.startscreen.faces-first p { margin: 0 0 20px; }
+.startscreen.faces-first .faces { width: 100%; max-width: 520px; }
+.startscreen.faces-first .wave-bottom { display: none; }
+.adminstart { margin-top: 26px; min-height: 48px; border-radius: 999px; padding: 0 26px; color: var(--text); border-color: var(--line-strong); }
+.pinlogo { border-radius: 50%; background: #fff; }
+.topbar .logo { border-radius: 50%; background: #fff; object-fit: contain; }
+
+/* Activiteiten: compacte regels met grote datum */
+.actgrid { gap: 10px; }
+.acttile2 { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 12px; margin-bottom: 0; }
+.datebadge { width: 62px; min-height: 66px; border-radius: 16px; background: var(--brand); color: var(--brand-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; text-align: center; line-height: 1.05; }
+.dbday { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dbmon { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.acttile2.past .datebadge { background: var(--card2); color: var(--muted); }
+.acttile2 .tiletitle { font-size: 17px; font-weight: 800; line-height: 1.25; }
+.acttile2 .tilesub { font-size: 14px; }
+.acttile2 .thumb { width: 54px; height: 54px; border-radius: 14px; overflow: hidden; flex: none; }
+.acttile2 .thumb .art { height: 54px; }
+.acttile2 .thumb .art-sun { width: 60px; height: 60px; right: -18px; top: -22px; }
+.acttile2 .thumb .art-wave { display: none; }
+.acttile2 .thumb .art-icon.ic { width: 26px; height: 26px; left: 9px; bottom: 9px; }
+@media (hover: hover) { button.acttile2:hover { box-shadow: 0 0 0 2px var(--line), var(--shadow); } }
+button.acttile2 { display: flex; }
+/* Detailpagina: kleinere banner */
+.art.tall { height: 150px; }
+.art.tall .art-icon.ic { width: 64px; height: 64px; bottom: 26px; }
+.shell:has(.startscreen), .shell:has(.pinscreen) { padding-bottom: 0; }
+.startscreen.faces-first { min-height: 100svh; }

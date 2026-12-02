@@ -284,7 +284,7 @@ export default function Page() {
 
   const newItems = useMemo(() => (data && me ? computeNew(data, me, seen) : []), [data, me, seen]);
   const alerts = useAlerts(data || { actions: [], activity_items: [], activities: [], meetings: [], attendance: [], people: [] }, me, newItems);
-  const logoSrc = settings?.logo_url || '/icon.png';
+  const logoSrc = settings?.logo_url || '/logo.png';
 
   if (!ready || (!data && !loadErr)) return <Skeleton />;
   if (!data) {
