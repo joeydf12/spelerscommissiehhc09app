@@ -275,6 +275,22 @@ function Subtasks({ a, data, me, act, canEdit }) {
   );
 }
 
+// Lange tekst ingekort tot een paar regels, met "Lees meer".
+function LongText({ text }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 220 || text.split('\n').length > 4;
+  return (
+    <div style={{ marginTop: 8 }}>
+      <div className={`small ${long && !open ? 'clamp' : ''}`} style={{ whiteSpace: 'pre-wrap' }}>{text}</div>
+      {long && (
+        <button className="linkbtn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Minder tonen' : 'Lees meer'}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function ActionCard({ a, data, me, act, showAssignee = true }) {
   const [open, setOpen] = useState(false);
   const owner = data.members.find((m) => m.id === a.assignee_id);
@@ -317,9 +333,13 @@ export function ActionCard({ a, data, me, act, showAssignee = true }) {
                 {mates.length > 0 && ` + ${mates.map((m) => m.name).join(', ')}`}
               </span>
             )}
-            {!showAssignee && mates.length + (owner && owner.id !== me ? 1 : 0) > 0 && (
-              <span>Samen met {[owner && owner.id !== me ? owner : null, ...mates.filter((m) => m.id !== me)].filter(Boolean).map((m) => m.name).join(', ')}</span>
-            )}
+            {/* Zonder avatar: bij je eigen punt de anderen tonen, bij andermans punt alleen wie er nog meer bij helpt. */}
+            {!showAssignee && (() => {
+              const others = isMine
+                ? [owner && owner.id !== me ? owner : null, ...mates.filter((m) => m.id !== me)].filter(Boolean)
+                : mates;
+              return others.length > 0 ? <span>Samen met {others.map((m) => m.name).join(', ')}</span> : null;
+            })()}
             <Pill kind={a.status}>{STATUS_LABEL[a.status]}</Pill>
             {a.status === 'wacht' && a.waiting_on && <Pill kind="wacht">Wacht op: {a.waiting_on}</Pill>}
             {a.priority === 'hoog' && <Pill kind="late">Hoge prioriteit</Pill>}
@@ -335,7 +355,7 @@ export function ActionCard({ a, data, me, act, showAssignee = true }) {
         </div>
       </div>
       {decision && <div className="small muted" style={{ marginTop: 6 }}>Voortkomend uit besluit: “{decision.text}”</div>}
-      {a.description && <div className="small" style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{a.description}</div>}
+      {a.description && <LongText text={a.description} />}
 
       {canEdit && (
         <div className="statusbtns">

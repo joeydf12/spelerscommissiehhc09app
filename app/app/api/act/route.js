@@ -551,7 +551,13 @@ async function handle(body) {
       if ('title' in body) patch.title = s(body.title, 200);
       if ('description' in body) patch.description = s(body.description, 2000);
       if ('discussed' in body) patch.discussed = !!body.discussed;
-      if ('meeting_id' in body) patch.meeting_id = body.meeting_id || null;
+      if ('meeting_id' in body) {
+        if (body.meeting_id) {
+          const mt = must(await sb.from('sr_meetings').select('id').eq('id', body.meeting_id).maybeSingle());
+          if (!mt) throw bad('Deze vergadering bestaat niet meer.');
+        }
+        patch.meeting_id = body.meeting_id || null;
+      }
       if ('kind' in body) {
         if (!KINDS.includes(body.kind)) throw bad('Onbekend type.');
         patch.kind = body.kind;
@@ -922,6 +928,30 @@ async function handle(body) {
       }
       const m = must(await sb.from('sr_members').update(patch).eq('id', body.id ?? '').select().single());
       await log(A, 'Lid gewijzigd', `${m.name}: ${Object.keys(patch).join(', ')}`);
+      break;
+    }
+
+    // Lid definitief verwijderen. Alleen als het lid eerst op niet-actief staat (voorkomt vergissingen).
+    // Berichten en wist-u-datjes blijven staan met de naam; actiepunten en taken komen bij "niemand".
+    case 'member_delete': {
+      needAdmin();
+      const m = must(await sb.from('sr_members').select('*').eq('id', body.id ?? '').maybeSingle());
+      if (!m) break;
+      if (m.active) throw bad('Zet het lid eerst op niet-actief, daarna kun je het verwijderen.');
+      must(await sb.from('sr_members').delete().eq('id', m.id));
+      await log(A, 'Lid verwijderd', m.name);
+      break;
+    }
+
+    // Beheerder past de tekst van een wist-u-dat aan.
+    case 'wist_update': {
+      needAdmin();
+      const text = s(body.body, 500);
+      if (!text) throw bad('Een wist-u-dat mag niet leeg zijn.');
+      const w = must(await sb.from('sr_wist').select('*').eq('id', body.id ?? '').maybeSingle());
+      if (!w) throw bad('Dit bericht bestaat niet meer.');
+      must(await sb.from('sr_wist').update({ body: text }).eq('id', w.id));
+      await log(A, 'Wist-u-dat gewijzigd', `${w.author_name}: ${text.slice(0, 200)}`);
       break;
     }
 

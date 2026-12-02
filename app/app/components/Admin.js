@@ -316,6 +316,14 @@ function Meetings({ data, act }) {
 
 function AgendaRow({ it, data, act }) {
   const [dur, setDur] = useState(it.duration_min ?? '');
+  const [edit, setEdit] = useState(false);
+  const [t, setT] = useState(it.title);
+  const [d, setD] = useState(it.description || '');
+  const [mid, setMid] = useState(it.meeting_id || '');
+  async function saveEdit() {
+    const r = await act('agenda_update', { id: it.id, title: t, description: d, meeting_id: mid || null });
+    if (r) setEdit(false);
+  }
   const comments = data.comments.filter((c) => c.target_type === 'agenda' && c.target_id === it.id).length;
   const saveDur = () => {
     const v = dur === '' ? null : Number(dur);
@@ -331,7 +339,27 @@ function AgendaRow({ it, data, act }) {
           {comments > 0 && ` · ${comments} reacties`}
           {it.carried_count > 0 && ` · doorgeschoven (${it.carried_count}×)`}
         </div>
-        {it.description && <div className="small" style={{ whiteSpace: 'pre-wrap' }}>{it.description}</div>}
+        {it.description && !edit && <div className="small" style={{ whiteSpace: 'pre-wrap' }}>{it.description}</div>}
+        {edit && (
+          <div className="editbox" style={{ marginTop: 6 }}>
+            <label className="f" style={{ marginTop: 0 }} htmlFor={`at_${it.id}`}>Titel</label>
+            <input id={`at_${it.id}`} type="text" value={t} maxLength={200} onChange={(e) => setT(e.target.value)} />
+            <label className="f" htmlFor={`ad_${it.id}`}>Toelichting</label>
+            <textarea id={`ad_${it.id}`} value={d} onChange={(e) => setD(e.target.value)} />
+            <label className="f" htmlFor={`am_${it.id}`}>Op de agenda van</label>
+            <select id={`am_${it.id}`} value={mid} onChange={(e) => setMid(e.target.value)}>
+              <option value="">Nog geen vergadering</option>
+              {data.meetings.map((m) => (
+                <option key={m.id} value={m.id}>{fmtDate(m.meeting_date, { day: 'numeric', month: 'long', year: 'numeric' })} · {m.title}</option>
+              ))}
+            </select>
+            <div className="formrow">
+              <button className="btn ghost small" onClick={() => { setEdit(false); setT(it.title); setD(it.description || ''); setMid(it.meeting_id || ''); }}>Annuleren</button>
+              <button className="btn small" disabled={!t.trim()} onClick={saveEdit}>Opslaan</button>
+            </div>
+          </div>
+        )}
+        {!edit && <button className="linkbtn small" onClick={() => setEdit(true)}>Aanpassen</button>}
         <div className="formrow wrap" style={{ marginTop: 6 }}>
           <select style={{ width: 'auto' }} value={it.kind} onChange={(e) => act('agenda_update', { id: it.id, kind: e.target.value })}>
             {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -1261,7 +1289,17 @@ function MemberRow({ m, act }) {
         <button className="btn ghost small" onClick={() => act('member_update', { id: m.id, active: !m.active })}>
           {m.active ? 'Op niet-actief zetten' : 'Weer actief maken'}
         </button>
+        {!m.active && (
+          <ConfirmButton className="btn danger small" confirmLabel="Zeker verwijderen?" onConfirm={() => act('member_delete', { id: m.id })}>
+            Lid verwijderen
+          </ConfirmButton>
+        )}
       </div>
+      {!m.active && (
+        <div className="small muted" style={{ marginTop: 6 }}>
+          Verwijderen is definitief. Berichten blijven staan met de naam; actiepunten en taken komen bij &quot;niemand&quot;.
+        </div>
+      )}
       {err && <div className="err">{err}</div>}
     </div>
   );

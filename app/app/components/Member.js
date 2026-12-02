@@ -312,6 +312,45 @@ function byPerson(data, list) {
 
 /* ---------- Wist u dat ---------- */
 
+// Eén wist-u-dat; de beheerder kan de tekst aanpassen of het bericht verwijderen.
+function WistItem({ w, author, data, me, act }) {
+  const [edit, setEdit] = useState(false);
+  const [text, setText] = useState(w.body);
+  async function save() {
+    const r = await act('wist_update', { id: w.id, body: text });
+    if (r) setEdit(false);
+  }
+  return (
+    <div className="card">
+      <div className="row" style={{ alignItems: 'flex-start' }}>
+        <Avatar m={author || { name: w.author_name || '?', color: '#475569' }} size={32} />
+        <div className="grow">
+          <div className="small"><b>{w.author_name}</b> <span className="muted">· {fmtTime(w.created_at)}</span></div>
+          {!edit && <div style={{ whiteSpace: 'pre-wrap', marginTop: 2 }}>Wist u dat {w.body.replace(/^wist u dat[\s….]*/i, '')}</div>}
+        </div>
+      </div>
+      {edit && (
+        <div style={{ marginTop: 8 }}>
+          <label className="f" style={{ marginTop: 0 }} htmlFor={`wt_${w.id}`}>Tekst</label>
+          <textarea id={`wt_${w.id}`} value={text} maxLength={500} onChange={(e) => setText(e.target.value)} />
+          <div className="small muted" style={{ textAlign: 'right' }}>{text.length}/500</div>
+          <div className="formrow">
+            <button className="btn ghost small" onClick={() => { setEdit(false); setText(w.body); }}>Annuleren</button>
+            <button className="btn small" disabled={!text.trim()} onClick={save}>Opslaan</button>
+          </div>
+        </div>
+      )}
+      <Reactions targetType="wist" targetId={w.id} data={data} me={me} act={act} />
+      <div className="row wrap" style={{ gap: 4 }}>
+        {me === 'admin' && !edit && <button className="linkbtn small" onClick={() => setEdit(true)}>Aanpassen</button>}
+        {(w.author_id === me || me === 'admin') && (
+          <ConfirmButton className="linkbtn small" onConfirm={() => act('wist_delete', { actorId: me, id: w.id })}>Verwijderen</ConfirmButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function WistTab({ data, me, act }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -338,21 +377,7 @@ export function WistTab({ data, me, act }) {
       </div>
 
       {data.wist.length === 0 && <div className="card empty">Er is nog niets geplaatst. Wees de eerste.</div>}
-      {data.wist.map((w) => (
-        <div className="card" key={w.id}>
-          <div className="row" style={{ alignItems: 'flex-start' }}>
-            <Avatar m={byId[w.author_id] || { name: w.author_name || '?', color: '#475569' }} size={32} />
-            <div className="grow">
-              <div className="small"><b>{w.author_name}</b> <span className="muted">· {fmtTime(w.created_at)}</span></div>
-              <div style={{ whiteSpace: 'pre-wrap', marginTop: 2 }}>Wist u dat {w.body.replace(/^wist u dat[\s….]*/i, '')}</div>
-            </div>
-          </div>
-          <Reactions targetType="wist" targetId={w.id} data={data} me={me} act={act} />
-          {(w.author_id === me || me === 'admin') && (
-            <ConfirmButton className="linkbtn small" onConfirm={() => act('wist_delete', { actorId: me, id: w.id })}>verwijder</ConfirmButton>
-          )}
-        </div>
-      ))}
+      {data.wist.map((w) => <WistItem key={w.id} w={w} author={byId[w.author_id]} data={data} me={me} act={act} />)}
     </div>
   );
 }
