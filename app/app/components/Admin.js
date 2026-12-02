@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Avatar, ActionCard, Attachments, ConfirmButton, Pill, ShareRow, Thread } from './ui';
 import { SearchPanel, WistTab } from './Member';
 import { uploadFile } from '@/lib/upload';
+import { Icon } from '@/lib/icons';
 import {
   countdownLabel,
   deadlineLabel,
@@ -95,6 +96,43 @@ function attendText(names, nm) {
   return `Hoi ${joinNames(names)}! Komen jullie ${fmtDate(nm.meeting_date)} naar de spelersraad? Geef het even door met één tik: ${siteUrl()}`;
 }
 
+// Laatste regels uit het logboek als "Recente activiteit" (zonder het inloggen van de beheerder zelf).
+function ago(ts) {
+  const mins = Math.round((Date.now() - new Date(ts)) / 60000);
+  if (mins < 2) return 'zojuist';
+  if (mins < 60) return `${mins} min geleden`;
+  const h = Math.round(mins / 60);
+  if (h < 24) return `${h} uur geleden`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'gisteren' : `${d} dagen geleden`;
+}
+const LOG_ICON = [[/afgevinkt|klaar|status/i, 'check'], [/agenda|rondvraag/i, 'agenda'], [/activiteit|taak|mee/i, 'activiteiten'], [/reactie|update|bericht|emoji/i, 'megaphone'], [/wist/i, 'wist'], [/lid|foto/i, 'user'], [/vergadering|besluit/i, 'users']];
+function RecentActivity() {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    fetch('/api/admin/log', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => setRows((j.log || []).filter((r) => !/ingelogd|inlog mislukt/i.test(r.action)).slice(0, 6)))
+      .catch(() => setRows([]));
+  }, []);
+  return (
+    <div className="card listcard">
+      <div className="lhead"><h2>Recente activiteit</h2></div>
+      {rows === null && <div className="muted small" style={{ padding: '0 18px 14px' }}>Laden…</div>}
+      {rows && rows.length === 0 && <div className="muted small" style={{ padding: '0 18px 14px' }}>Nog geen activiteit.</div>}
+      {rows && rows.map((r) => (
+        <div key={r.id} className="lrow" style={{ cursor: 'default' }}>
+          <span className="evicon m"><Icon name={(LOG_ICON.find(([re]) => re.test(r.action)) || [null, 'info'])[1]} /></span>
+          <span className="grow">
+            <span className="ltitle1">{r.actor === 'Beheerder' ? 'Jij' : r.actor}: {r.action.toLowerCase()}</span>
+            <span className="lsub">{r.details ? `${r.details.slice(0, 80)} · ` : ''}{ago(r.created_at)}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Alles wat de voorzitter in één oogopslag moet weten, met een snelle weg naar de oplossing.
 function Overview({ data, onGo }) {
   const active = data.members.filter((m) => m.active);
@@ -115,11 +153,17 @@ function Overview({ data, onGo }) {
   return (
     <div className="admingrid">
       <div className="stats">
-        <div className="card"><div className="stat">{nm ? countdownLabel(nm.meeting_date) : '—'}</div><div className="small muted">volgende vergadering</div></div>
-        <div className="card"><div className="stat">{nm ? `${coming.length}/${active.length}` : '—'}</div><div className="small muted">komen</div></div>
-        <div className="card"><div className="stat" style={late.length ? { color: 'var(--red)' } : null}>{late.length}</div><div className="small muted">te laat</div></div>
-        <div className="card"><div className="stat">{noTask.length}</div><div className="small muted">zonder taak</div></div>
+        <button className="card statcard" onClick={() => onGo('leden')}><div className="stat">{active.length}</div><div className="small muted">Leden</div></button>
+        <button className="card statcard" onClick={() => onGo('acties')}><div className="stat">{data.actions.filter((a) => a.status !== 'klaar').length}</div><div className="small muted">Open acties</div></button>
+        <button className="card statcard" onClick={() => onGo('activiteiten')}><div className="stat">{data.activities.filter((a) => a.status !== 'afgerond').length}</div><div className="small muted">Activiteiten</div></button>
+        <button className="card statcard" onClick={() => onGo('meldingen')}><div className="stat" style={late.length ? { color: 'var(--red)' } : null}>{late.length}</div><div className="small muted">Te laat</div></button>
       </div>
+      <div className="small muted" style={{ marginTop: -4 }}>
+        {nm ? <>Volgende vergadering {countdownLabel(nm.meeting_date)} · {coming.length} van {active.length} komen</> : 'Er is nog geen vergadering gepland.'}
+        {noTask.length > 0 && ` · ${noTask.length} zonder taak`}
+      </div>
+
+      <RecentActivity />
 
       <div className="admingrid two">
         <div className="card">

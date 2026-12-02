@@ -238,7 +238,7 @@ export function Thread({ targetType, targetId, data, me, isAssignee, act }) {
 
 /* ---------- Actiepunten ---------- */
 
-function Subtasks({ a, data, me, act, canEdit }) {
+export function Subtasks({ a, data, me, act, canEdit }) {
   const [title, setTitle] = useState('');
   const list = data.subtasks.filter((s) => s.action_id === a.id);
   async function add() {
@@ -291,8 +291,9 @@ function LongText({ text }) {
   );
 }
 
-export function ActionCard({ a, data, me, act, showAssignee = true }) {
-  const [open, setOpen] = useState(false);
+// detail: op de detailpagina meteen met stappen en berichten open.
+export function ActionCard({ a, data, me, act, showAssignee = true, detail = false }) {
+  const [open, setOpen] = useState(detail);
   const owner = data.members.find((m) => m.id === a.assignee_id);
   const mates = peopleIds(data, 'action', a.id).map((id) => data.members.find((m) => m.id === id)).filter(Boolean);
   const canEdit = me === 'admin' || isMineAction(data, a, me);
@@ -384,9 +385,11 @@ export function ActionCard({ a, data, me, act, showAssignee = true }) {
 
       <Reactions targetType="action" targetId={a.id} data={data} me={me} act={act} />
 
-      <button className="linkbtn" onClick={() => setOpen(!open)}>
-        {open ? 'Verberg stappen en berichten' : `Stappen, updates en reacties (${count})`}
-      </button>
+      {!detail && (
+        <button className="linkbtn" onClick={() => setOpen(!open)}>
+          {open ? 'Verberg stappen en berichten' : `Stappen, updates en reacties (${count})`}
+        </button>
+      )}
       {open && (
         <>
           <Subtasks a={a} data={data} me={me} act={act} canEdit={canEdit} />
@@ -517,8 +520,9 @@ export function AttendanceBar({ meeting, data, me, act }) {
 /* ---------- Activiteiten ---------- */
 
 // Een activiteit met schema/tijdlijn, checklist (per taak een of meer personen) en reacties.
-export function ActivityCard({ activity, data, me, act }) {
-  const [open, setOpen] = useState(false);
+// detail: op de detailpagina zonder kop en meteen uitgeklapt.
+export function ActivityCard({ activity, data, me, act, detail = false }) {
+  const [open, setOpen] = useState(detail);
   const items = data.activity_items.filter((i) => i.activity_id === activity.id);
   const schedule = sortSchedule(data.activity_schedule.filter((r) => r.activity_id === activity.id));
   const done = items.filter((i) => i.done).length;
@@ -534,6 +538,7 @@ export function ActivityCard({ activity, data, me, act }) {
 
   return (
     <div className="card">
+      {!detail && (<>
       <div className="row wrap">
         <h3 className="grow" style={{ margin: 0 }}>{activity.title}</h3>
         <Pill kind={activity.status === 'afgerond' ? 'klaar' : activity.status === 'idee' ? '' : 'open'}>
@@ -580,10 +585,11 @@ export function ActivityCard({ activity, data, me, act }) {
           {open ? 'Verberg details' : 'Bekijk schema, taken en reacties'}
         </button>
       </div>
+      </>)}
 
       {open && (
         <>
-          {activity.description && (
+          {!detail && activity.description && (
             <div className="small" style={{ whiteSpace: 'pre-wrap', marginBottom: 12 }}>{activity.description}</div>
           )}
 
