@@ -474,6 +474,7 @@ export function ArchiveTab({ data }) {
                     {agenda.map((a) => (
                       <li key={a.id}>
                         {a.title} <span className="muted small">({KIND_LABEL[a.kind]}{a.discussed ? ', besproken' : ''})</span>
+                        {(a.notes || '').trim() && <div className="small" style={{ whiteSpace: 'pre-wrap', margin: '2px 0 6px' }}>{a.notes}</div>}
                       </li>
                     ))}
                   </ul>

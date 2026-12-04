@@ -172,7 +172,10 @@ function Overview({ data, onGo }) {
               <div className="small" style={{ margin: '8px 0' }}>
                 {agendaCount === 0 ? 'Er staan nog geen agendapunten op.' : `${agendaCount} ${agendaCount === 1 ? 'agendapunt' : 'agendapunten'} op de agenda.`}
               </div>
-              <button className="btn ghost small" onClick={() => onGo('vergadering')}>Naar de vergadering</button>
+              <div className="row wrap" style={{ gap: 8 }}>
+                <a className="btn cta small" href={`/beheerder?m=${nm.id}`}>Notuleren per punt</a>
+                <button className="btn ghost small" onClick={() => onGo('vergadering')}>Naar de vergadering</button>
+              </div>
             </>
           )}
         </div>
@@ -558,6 +561,9 @@ function MeetingEditor({ meeting, data, act, onDeleted }) {
             <h3 className="grow">Agenda</h3>
             {totalMin > 0 && <Pill>Totaal ca. {totalMin} min</Pill>}
           </div>
+          <a className="btn cta small" href={`/beheerder?m=${meeting.id}`} style={{ margin: '6px 0 10px' }}>
+            <Icon name="agenda" />Notuleren per punt
+          </a>
           {agenda.length === 0 && <div className="muted small">Nog geen agendapunten.</div>}
           {agenda.map((it) => <AgendaRow key={it.id} it={it} data={data} act={act} />)}
           <div className="formrow wrap">

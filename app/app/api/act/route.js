@@ -167,7 +167,15 @@ async function handle(body) {
       const title = s(body.title, 200);
       if (!title) throw bad('Geef het agendapunt een titel.');
       const kind = KINDS.includes(body.kind) ? body.kind : 'bespreken';
-      const meeting_id = await nextMeetingId(sb);
+      // De beheerder kan een punt direct aan een gekozen vergadering hangen; anders de eerstvolgende.
+      let meeting_id = null;
+      if (who.isAdmin && body.meeting_id) {
+        const mt = must(await sb.from('sr_meetings').select('id').eq('id', body.meeting_id).maybeSingle());
+        if (!mt) throw bad('Deze vergadering bestaat niet meer.');
+        meeting_id = mt.id;
+      } else {
+        meeting_id = await nextMeetingId(sb);
+      }
       must(
         await sb.from('sr_agenda_items').insert({
           meeting_id,
@@ -941,6 +949,31 @@ async function handle(body) {
       must(await sb.from('sr_members').delete().eq('id', m.id));
       await log(A, 'Lid verwijderd', m.name);
       break;
+    }
+
+    // Notities bij een agendapunt (pagina /beheerder). Wordt automatisch opgeslagen tijdens het typen,
+    // dus geen logregel per keer: alleen de eerste keer dat een punt notities krijgt.
+    case 'agenda_notes': {
+      needAdmin();
+      const it = must(await sb.from('sr_agenda_items').select('id,title,notes').eq('id', body.id ?? '').maybeSingle());
+      if (!it) throw bad('Dit agendapunt bestaat niet meer.');
+      const notes = String(body.notes ?? '').slice(0, 10000);
+      const now = new Date().toISOString();
+      must(await sb.from('sr_agenda_items').update({ notes, notes_updated_at: now }).eq('id', it.id));
+      if (!it.notes && notes.trim()) await log(A, 'Notities bij agendapunt', it.title);
+      return { ok: true, saved_at: now };
+    }
+
+    // Algemene notities/notulen van een vergadering, automatisch opgeslagen (zonder logregel per keer).
+    case 'meeting_notes': {
+      needAdmin();
+      const m = must(await sb.from('sr_meetings').select('id,notes,title,meeting_date').eq('id', body.id ?? '').maybeSingle());
+      if (!m) throw bad('Deze vergadering bestaat niet meer.');
+      const notes = String(body.notes ?? '').slice(0, 20000);
+      const now = new Date().toISOString();
+      must(await sb.from('sr_meetings').update({ notes, updated_at: now }).eq('id', m.id));
+      if (!m.notes && notes.trim()) await log(A, 'Notulen gestart', `${m.title} (${m.meeting_date})`);
+      return { ok: true, saved_at: now };
     }
 
     // Beheerder past de tekst van een wist-u-dat aan.

@@ -809,11 +809,11 @@ export function MeetingDetail({ data, me, act, id, clubName, onBack }) {
 
         <h2 className="subhead">Agenda</h2>
         {main.length === 0 && <div className="card empty">Nog geen agendapunten.{planned && ' Draag er zelf een aan.'}</div>}
-        {main.map((it) => <AgendaCard key={it.id} item={it} data={data} me={me} act={act} />)}
+        {main.map((it) => <AgendaCard key={it.id} item={it} data={data} me={me} act={act} showNotes={!planned} />)}
         {planned && <AddAgenda me={me} act={act} />}
         {(planned || rond.length > 0) && <h2 className="subhead" style={{ marginTop: 22 }}>Rondvraag</h2>}
         {planned && rond.length === 0 && <div className="small muted" style={{ marginBottom: 8 }}>Nog geen vragen voor de rondvraag.</div>}
-        {rond.map((it) => <AgendaCard key={it.id} item={it} data={data} me={me} act={act} />)}
+        {rond.map((it) => <AgendaCard key={it.id} item={it} data={data} me={me} act={act} showNotes={!planned} />)}
         {planned && <AddAgenda me={me} act={act} presetKind="rondvraag" label="Ik heb een rondvraag" ghost />}
       </div>
     </>

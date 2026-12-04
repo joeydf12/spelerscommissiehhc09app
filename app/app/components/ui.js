@@ -402,7 +402,8 @@ export function ActionCard({ a, data, me, act, showAssignee = true, detail = fal
 
 /* ---------- Agenda ---------- */
 
-export function AgendaCard({ item, data, me, act }) {
+// showNotes: na een afgeronde vergadering ook de notities van de voorzitter tonen.
+export function AgendaCard({ item, data, me, act, showNotes = false }) {
   const [open, setOpen] = useState(false);
   const count = data.comments.filter((c) => c.target_type === 'agenda' && c.target_id === item.id).length;
   return (
@@ -415,6 +416,9 @@ export function AgendaCard({ item, data, me, act }) {
         <span>Aangedragen door {item.created_by_name || 'onbekend'}</span>
       </div>
       {item.description && <div className="small" style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{item.description}</div>}
+      {showNotes && (item.notes || '').trim() && (
+        <div className="agendanotes"><b className="small">Notities</b><br />{item.notes}</div>
+      )}
       <Reactions targetType="agenda" targetId={item.id} data={data} me={me} act={act} />
       <div className="row wrap" style={{ gap: 4 }}>
         <button className="linkbtn" aria-expanded={open} onClick={() => setOpen(!open)}>

@@ -803,3 +803,79 @@ button.acttile2 { display: flex; }
 .art.tall .art-icon.ic { width: 64px; height: 64px; bottom: 26px; }
 .shell:has(.startscreen), .shell:has(.pinscreen) { padding-bottom: 0; }
 .startscreen.faces-first { min-height: 100svh; }
+
+/* ===== /beheerder: notuleren per agendapunt ===== */
+.shell.notulen { max-width: 820px; }
+.notulen .topbar .logo { height: 40px; width: 40px; }
+.notulenhead .badge { min-width: 52px; height: 32px; font-size: 15px; }
+.jumpnav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.jump { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; text-decoration: none; color: var(--text); background: var(--card2); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.jump.ok { background: var(--brand-soft); color: var(--accent); border-color: transparent; }
+.jump .ic { width: 20px; height: 20px; }
+.personchip { gap: 8px; padding-left: 6px; }
+.personchip.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.openacts summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.itemcard { scroll-margin-top: 80px; }
+.itemcard.isdone { box-shadow: inset 4px 0 0 var(--green), var(--shadow); }
+.itemno { width: 38px; height: 38px; border-radius: 12px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; flex: none; font-variant-numeric: tabular-nums; }
+.itemtitle { margin: 0 0 2px; font-size: 19px; font-weight: 800; line-height: 1.25; }
+.itemdesc { margin: 10px 0 0; white-space: pre-wrap; line-height: 1.5; }
+.itemcomments { margin-top: 8px; background: var(--card2); border-radius: 10px; padding: 4px 12px 8px; }
+.itemcomments summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; font-size: 14px; }
+.notesfield { margin-top: 12px; }
+.notesfield textarea { min-height: 130px; font-size: 16px; line-height: 1.5; }
+.notesfield textarea.big { min-height: 240px; }
+.notesfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; margin-top: 4px; }
+.savestate { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.savestate .ic { width: 16px; height: 16px; color: var(--green); }
+.savestate.dirty { color: var(--amber); }
+.savestate.err { color: var(--red); font-weight: 600; }
+.draftnote { background: var(--amber-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 8px; }
+.itemrow { margin-top: 6px; }
+.itemrow .check { font-weight: 600; }
+.subblock { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.agendanotes { margin-top: 10px; background: var(--card2); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; font-size: 15px; }
+
+/* ===== /beheerder op de telefoon ===== */
+.notulen { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.notulen .topbar { position: sticky; top: 0; z-index: 25; }
+.notulen .topbar .iconbtn { width: 44px; padding: 0; }
+.meetingpick { padding: 6px 16px; }
+.meetingpick > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; }
+.meetingpick > summary::-webkit-details-marker { display: none; }
+.pickname { display: block; font-weight: 700; }
+.meetingpick[open] { padding-bottom: 14px; }
+.notulenhead { position: relative; }
+.jumpnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; margin-left: -4px; margin-right: -4px; padding-left: 4px; padding-right: 4px; }
+.jumpnav::-webkit-scrollbar { display: none; }
+.jump { flex: none; border: 1px solid var(--line); cursor: pointer; font-size: 15px; }
+.jump.wide { width: auto; padding: 0 14px; }
+.jump.cur { background: var(--cta); color: var(--cta-ink); border-color: var(--cta); }
+.segmented.two { grid-template-columns: 1fr 1fr; margin: 12px 0 0; }
+.personsgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.personsgrid .personchip { width: 100%; justify-content: flex-start; min-height: 48px; font-size: 15px; }
+.personsgrid .personchip .ic { width: 18px; height: 18px; }
+.formgrid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 8px 0; }
+.subblock .btn.block { margin-top: 0; }
+.subblock .formrow input { min-width: 0; }
+.tip { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.notesfield textarea { font-size: 17px; }
+.stepcontent { min-height: 50vh; }
+/* Duimvriendelijke balk onderaan */
+.stepbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(15, 23, 42, .08); max-width: 820px; margin: 0 auto; }
+.stepbar .btn { min-height: 52px; padding: 0 16px; font-size: 16px; }
+.stepbar .btn .ic { margin-right: 4px; }
+.stepbar .btn .ic.after { margin: 0 0 0 4px; }
+.steplabel { text-align: center; font-weight: 700; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.notulen.is-typing .stepbar { display: none; }
+@media (max-width: 380px) { .steplabel { font-size: 12.5px; } .stepbar .btn { padding: 0 12px; } }
+/* Kaart van het huidige punt iets ruimer */
+.stepcontent .itemcard { padding: 18px 16px; }
+.itemtitle { font-size: 20px; }
+.itemcomments summary { min-height: 44px; }
+.notulen .section h2.itemtitle, .notulen .section h2.cardtitle { text-transform: none; letter-spacing: 0; color: var(--text); display: block; }
+.notulen .section h2.itemtitle { font-size: 20px; font-weight: 800; margin: 0 0 2px; }
+.notulen .section h2.cardtitle { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+.progresslabel { font-weight: 700; font-size: 16px; }
+.notulenhead { padding: 14px 16px; }
+.personsgrid .personchip { text-align: left; }
